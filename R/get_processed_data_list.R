@@ -37,6 +37,8 @@ get_processed_data_list <- function(year, type, BYOC_MODE, run_id) {
   logger::log_info("Creating processed data list finished.")
 
   processed_data_list$outpatients$age <- as.double(processed_data_list$outpatients$age)
+
+  processed_data_list$cmh$diag6 <- as.character(processed_data_list$cmh$diag6)
   #
   # data_types <- dplyr::bind_rows(
   #   lapply(names(processed_data_list), function(dataset) {
@@ -51,7 +53,7 @@ get_processed_data_list <- function(year, type, BYOC_MODE, run_id) {
   #     )
   #   })
   # )
-  #
+
   # data_type_mismatches <- data_types %>%
   #   dplyr::group_by(variable) %>%
   #   dplyr::filter(dplyr::n_distinct(data_type) > 1) %>%
