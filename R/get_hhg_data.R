@@ -38,7 +38,7 @@ get_hhg_data <- function(
     # Collect
     dplyr::collect() %>%
     # Convert "NA" to NA
-    dplyr::mutate(across(where(is.character), ~ na_if(.x, "NA")))
+    dplyr::mutate(across(where(is.character), ~ dplyr::na_if(.x, "NA")))
 
   return(extract_hhg)
 }
