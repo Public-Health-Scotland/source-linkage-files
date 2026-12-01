@@ -1,6 +1,11 @@
+################################################################################.
 # run_sdl.R
+################################################################################.
 
+################################################################################.
 # Setup ----
+################################################################################.
+
 logger::log_info("Run SDL starts.")
 
 library(createslf)
@@ -159,6 +164,8 @@ if (length(fys) == 0) {
     )
   )
   fys <- paste0(14:end_year, 15:(end_year + 1))
+} else {
+  fys <- convert_year_to_fyyear(fys)
 }
 
 # Get benchmarks for tests
@@ -167,6 +174,9 @@ test_control_sheet <- test_control_sheet %>%
 
 benchmark_run_id <- test_control_sheet$benchmark_run_id
 benchmark_comparison_type <- test_control_sheet$test_type
+test_type <- strsplit(gsub("data", "extract", test_control_sheet$test_type), "-", fixed = TRUE)[[1]]
+run_stage <- test_type[1]
+benchmark_comparison_type <- test_type[2]
 
 # Set fys as environment variable
 Sys.setenv(
@@ -197,75 +207,93 @@ if (isFALSE(BYOC_MODE)) {
 ## Set up years to run ----
 years <- createslf::years_to_run()
 
-## Build BYOC Output File Paths ----
-# When development is complete change to `types = "byoc_input_files"`
-byoc_output_files <- get_byoc_output_files(
-  years,
-  types = c(
-    # BOXI
-    "acute",
-    "ae",
-    "gp_ooh",
-    "homelessness",
-    "maternity",
-    "mh",
-    "nrs_deaths",
-    "outpatients",
+################################################################################.
+# Extract Processing ----
+################################################################################.
 
-    # Files
-    "cmh",
-    "dd",
-    "dn",
-    # "hhg",
-    # "sparra",
+if (run_stage == "extract"){
+  ## Build BYOC Output File Paths ----
+  # When development is complete change to `types = "byoc_input_files"`
+  byoc_output_files <- get_byoc_output_files(
+    years,
+    types = c(
+      # BOXI
+      "acute",
+      "ae",
+      "gp_ooh",
+      "homelessness",
+      "maternity",
+      "mh",
+      "nrs_deaths",
+      "outpatients",
 
-    # Social Care
-    "at",
-    "ch",
-    "client",
-    "hc",
-    "sds",
-    "sc_all_at",
-    "sc_all_ch",
-    "sc_all_hc",
-    "sc_all_sds",
-    "sc_demog_lookup",
+      # Files
+      "cmh",
+      "dd",
+      "dn",
+      # "hhg",
+      # "sparra",
 
-    # IT
-    "chi_deaths",
-    "ltc",
-    "pis",
+      # Social Care
+      "at",
+      "ch",
+      "client",
+      "hc",
+      "sds",
+      "sc_all_at",
+      "sc_all_ch",
+      "sc_all_hc",
+      "sc_all_sds",
+      "sc_demog_lookup",
 
-    # Costs
-    "ch_cost_lookup",
-    "dn_cost_lookup",
-    "hc_cost_lookup",
-    "ooh_cost_lookup",
+      # IT
+      "chi_deaths",
+      "ltc",
+      "pis",
 
-    # Look-ups
-    "combined_deaths",
-    "gpprac_lookup",
-    "homelessness_completeness",
-    "postcode_lookup"
-    # "demog_c",
-    # "service_c"
+      # Costs
+      "ch_cost_lookup",
+      "dn_cost_lookup",
+      "hc_cost_lookup",
+      "ooh_cost_lookup",
+
+      # Look-ups
+      "combined_deaths",
+      "gpprac_lookup",
+      "homelessness_completeness",
+      "postcode_lookup"
+      # "demog_c",
+      # "service_c"
+    )
   )
-)
 
-# targets ----
-logger::log_info("Targets started.")
+  # targets ----
+  logger::log_info("Targets started.")
 
-tryCatch(
-  log_tar_make(
-    script = "SDL_process/dummy_targets.R",
-    store = store_path,
-    reporter = "verbose"
-  ),
-  error = function(e) {
-    logger::log_error("Targets failed: {conditionMessage(e)}")
-    stop(e)
-  }
-)
-logger::log_info("Targets finished.")
+  tryCatch(
+    log_tar_make(
+      script = "SDL_process/dummy_targets.R",
+      store = store_path,
+      reporter = "verbose"
+    ),
+    error = function(e) {
+      logger::log_error("Targets failed: {conditionMessage(e)}")
+      stop(e)
+    }
+  )
+  logger::log_info("Targets finished.")
+
+}
+
+################################################################################.
+# Episode Processing ----
+################################################################################.
+if (run_stage == "episode"){}
+
+################################################################################.
+# Individual Processing ----
+################################################################################.
+if (run_stage == "individual"){}
+
 
 logger::log_info("Run SDL ended.")
