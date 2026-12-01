@@ -71,6 +71,16 @@ data_control_sheet <- dplyr::tbl(
 ) %>%
   dplyr::collect()
 
+# FOR TESTING ONLY!!! ----
+data_control_sheet <- data.frame(
+  date_of_request = lubridate::dmy(01122026),
+  phs_run_id = "control_sheet_test",
+  reporting_period = "Dec2026",
+  snapshot_ids = "1920byoc",
+  run_description = "Testing control sheet implementation.",
+  logger_level = NA
+)
+
 # Snapshot Control Sheet
 snapshot_control_sheet <- dplyr::tbl(
   denodo_connect,
@@ -78,12 +88,31 @@ snapshot_control_sheet <- dplyr::tbl(
 ) %>%
   dplyr::collect()
 
+# FOR TESTING ONLY!!! ----
+snapshot_control_sheet <- data.frame(
+  date_of_request = lubridate::dmy(01122026),
+  snapshot_id = "1920byoc",
+  snapshot_label = "Partial update (2019/20 only)",
+  fys = "2019"
+)
+
 # Test Control Sheet
 test_control_sheet <- dplyr::tbl(
   denodo_connect,
   dbplyr::in_schema("sdl", "sdl_byoc_test_control_sheet")
 ) %>%
   dplyr::collect()
+
+# FOR TESTING ONLY!!! ----
+test_control_sheet <- data.frame(
+  date_of_request = lubridate::dmy(01122026),
+  reporting_period = "Dec2026",
+  assessment_run_id = "control_sheet_test",
+  benchmark_run_id = 3,
+  test_type = "data-episode",
+  test_description = "Comparison of data output with previous episode linkage",
+  logger_level = NA
+)
 
 # Linkage Control Sheet
 linkage_control_sheet <- dplyr::tbl(
@@ -134,7 +163,7 @@ if (length(fys) == 0) {
 
 # Get benchmarks for tests
 test_control_sheet <- test_control_sheet %>%
-  filter(assessment_run_id == phs_run_id)
+  dplyr::filter(assessment_run_id == phs_run_id)
 
 benchmark_run_id <- test_control_sheet$benchmark_run_id
 benchmark_comparison_type <- test_control_sheet$test_type
