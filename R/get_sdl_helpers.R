@@ -196,7 +196,7 @@ get_sdl_processed_data <- function(
     if (type == "pis") {
       data <- dplyr::tbl(
         denodo_connect,
-        dbplyr::in_schema("sdl", "sdl_pis_static")
+        dbplyr::in_schema("sdl", "sdl_pis_processed")
       ) %>%
         dplyr::collect()
     } else {
