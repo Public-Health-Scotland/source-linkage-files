@@ -94,7 +94,7 @@ read_extract_mental_health <- function(
     # Collect
     dplyr::collect() %>%
     # Convert " " to NA
-    mutate(across(where(is.character), ~ na_if(.x, " "))) %>%
+    mutate(across(where(is.character), ~ dplyr::na_if(.x, " "))) %>%
     # Get anonymous CHI
     slfhelper::get_anon_chi("chi") %>%
     # Replace NA in cost_total_net with 0
