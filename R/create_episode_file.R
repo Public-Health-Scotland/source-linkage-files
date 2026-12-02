@@ -68,14 +68,6 @@ create_episode_file <- function(
     BYOC_MODE = BYOC_MODE,
     run_id = run_id
   ),
-  demographic_cohort = read_file(
-    get_demographic_cohorts_path(year, BYOC_MODE = BYOC_MODE),
-    col_select = c("run_id", "year", "anon_chi", "demographic_cohort")
-  ),
-  service_use_cohort = read_file(
-    get_service_use_cohorts_path(year, BYOC_MODE = BYOC_MODE),
-    col_select = c("run_id", "year", "anon_chi", "service_use_cohort")
-  ),
   sparra_data = get_sparra_data(year,
     denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
     BYOC_MODE = BYOC_MODE
@@ -252,8 +244,10 @@ create_episode_file <- function(
     match_on_ltcs(year, ltc_data) %>%
     correct_demographics(year) %>%
     write_temp_data(year, file_name = "ep_temp4", write_temp_to_disk, BYOC_MODE = BYOC_MODE) %>%
-    create_cohort_lookups(year, BYOC_MODE = BYOC_MODE) %>%
-    join_cohort_lookups(year, demographic_cohort, service_use_cohort, BYOC_MODE = BYOC_MODE) %>%
+    create_cohort_lookups(year, BYOC_MODE = BYOC_MODE)
+
+  episode_file <- episode_file %>%
+    join_cohort_lookups(year, BYOC_MODE = BYOC_MODE) %>%
     join_sparra_hhg(year, sparra_data, sparra_next_fy_data, hhg_data, hhg_next_fy_data, BYOC_MODE = BYOC_MODE) %>%
     fill_geographies(
       slf_pc_lookup,
