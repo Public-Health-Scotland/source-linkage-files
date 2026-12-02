@@ -135,7 +135,7 @@ if (isFALSE(BYOC_MODE)) {
 #  dplyr::filter(date_of_request == min(data_control_sheet$date_of_request))
 
 # Set up for extract processing
-if (nrow(data_control_sheet) > 0){
+if (nrow(data_control_sheet) > 0) {
   # Set run stage
   run_stage <- "extract"
 
@@ -177,8 +177,8 @@ if (nrow(data_control_sheet) > 0){
     fys = paste(fys, collapse = ","),
   )
 
-# Set up for episode/individual processing
-} else if (nrow(linkage_control_sheet > 0)){
+  # Set up for episode/individual processing
+} else if (nrow(linkage_control_sheet > 0)) {
   # Set run stage
   run_stage <- linkage_control_sheet$linkage_type
 
