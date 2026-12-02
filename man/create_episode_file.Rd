@@ -19,10 +19,6 @@ create_episode_file(
     \%>\% dplyr::mutate(year = year),
   ltc_data = get_sdl_processed_data(year, type = "ltc", denodo_connect =
     get_denodo_connection(BYOC_MODE = FALSE), BYOC_MODE = BYOC_MODE, run_id = run_id),
-  demographic_cohort = read_file(get_demographic_cohorts_path(year, BYOC_MODE =
-    BYOC_MODE), col_select = c("run_id", "year", "anon_chi", "demographic_cohort")),
-  service_use_cohort = read_file(get_service_use_cohorts_path(year, BYOC_MODE =
-    BYOC_MODE), col_select = c("run_id", "year", "anon_chi", "service_use_cohort")),
   sparra_data = get_sparra_data(year, denodo_connect = get_denodo_connection(BYOC_MODE =
     FALSE), BYOC_MODE = BYOC_MODE),
   sparra_next_fy_data = get_sparra_data(year = next_fy(year), denodo_connect =
@@ -60,10 +56,6 @@ create_episode_file(
 \item{sc_client}{social care lookup file}
 
 \item{ltc_data}{the long term condition lookup}
-
-\item{demographic_cohort}{the demographic cohort file}
-
-\item{service_use_cohort}{the service use cohort file}
 
 \item{sparra_data}{the SPARRA dataset}
 
