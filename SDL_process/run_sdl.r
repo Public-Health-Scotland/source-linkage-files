@@ -1,10 +1,14 @@
+################################################################################ .
 # run_sdl.R
+################################################################################ .
 
+################################################################################ .
 # Setup ----
+################################################################################ .
+
 logger::log_info("Run SDL starts.")
 
 library(createslf)
-
 library(DBI)
 library(arrow)
 library(data.table)
@@ -42,10 +46,8 @@ library(targets)
 library(testthat)
 library(crew)
 
-
 ## Detect BYOC_MODE ----
 BYOC_MODE <- Sys.getenv("BYOC_MODE")
-# Set up logger and system environment variable BYOC_MODE
 if (tolower(BYOC_MODE) %in% c("true", "t")) {
   logger::log_info("Detect run_sdl.r run on Denodo")
   BYOC_MODE <- TRUE
@@ -61,15 +63,151 @@ store_path <- dplyr::if_else(
   "/conf/sourcedev/Source_Linkage_File_Updates/_targets"
 )
 
-## Set up run_id and run_date_time ----
-# run_id <- Sys.getenv("run_id")
-# run_date_time <- Sys.getenv("run_date_time")
-run_date_time <- script_run_time
-
-## Include reporting of last run date of ACADME ----
+## Load Control Sheets ----
+# TODO: Check whether we should make a new connection in BYOC mode
 if (isFALSE(BYOC_MODE)) {
   denodo_connect <- createslf::get_denodo_connection(BYOC_MODE = BYOC_MODE)
 }
+
+# Data Control Sheet
+data_control_sheet <- dplyr::tbl(
+  denodo_connect,
+  dbplyr::in_schema("sdl", "sdl_byoc_data_control_sheet")
+) %>%
+  dplyr::collect()
+
+# FOR TESTING ONLY!!! ----
+data_control_sheet <- data.frame(
+  date_of_request = lubridate::dmy(01122026),
+  phs_run_id = "control_sheet_test",
+  reporting_period = "Dec2026",
+  snapshot_ids = "1920byoc",
+  run_description = "Testing control sheet implementation.",
+  logger_level = NA
+)
+
+# Snapshot Control Sheet
+snapshot_control_sheet <- dplyr::tbl(
+  denodo_connect,
+  dbplyr::in_schema("sdl", "sdl_byoc_snapshot_control_sheet")
+) %>%
+  dplyr::collect()
+
+# FOR TESTING ONLY!!! ----
+snapshot_control_sheet <- data.frame(
+  date_of_request = lubridate::dmy(01122026),
+  snapshot_id = "1920byoc",
+  snapshot_label = "Partial update (2019/20 only)",
+  fys = "2019"
+)
+
+# Test Control Sheet
+test_control_sheet <- dplyr::tbl(
+  denodo_connect,
+  dbplyr::in_schema("sdl", "sdl_byoc_test_control_sheet")
+) %>%
+  dplyr::collect()
+
+# FOR TESTING ONLY!!! ----
+test_control_sheet <- data.frame(
+  date_of_request = lubridate::dmy(01122026),
+  reporting_period = "Dec2026",
+  assessment_run_id = "control_sheet_test",
+  benchmark_run_id = 3,
+  test_type = "data-episode",
+  test_description = "Comparison of data output with previous episode linkage",
+  logger_level = NA
+)
+
+# Linkage Control Sheet
+linkage_control_sheet <- dplyr::tbl(
+  denodo_connect,
+  dbplyr::in_schema("sdl", "sdl_byoc_linkage_control_sheet")
+) %>%
+  dplyr::collect()
+
+if (isFALSE(BYOC_MODE)) {
+  odbc::dbDisconnect(denodo_connect)
+}
+
+# Make sure there it only one run in the data control sheet
+# data_control_sheet <- data_control_sheet %>%
+#  dplyr::filter(date_of_request == min(data_control_sheet$date_of_request))
+
+# Set up for extract processing
+if (nrow(data_control_sheet) > 0) {
+  # Set run stage
+  run_stage <- "extract"
+
+  # Pull PHS run ID
+  phs_run_id <- data_control_sheet$phs_run_id
+
+  # Pull reporting period & set as environment variable
+  reporting_period <- data_control_sheet$reporting_period
+  Sys.setenv(reporting_period = reporting_period)
+
+  # Pull snapshots
+  snapshot_ids <- strsplit(data_control_sheet$snapshot_ids, ",")[[1]]
+
+  # Pull years included in snapshots
+  fys <- snapshot_control_sheet %>%
+    dplyr::filter(snapshot_id %in% snapshot_ids) %>%
+    stats::na.omit() %>%
+    dplyr::pull(fys) %>%
+    paste(collapse = ",") %>%
+    strsplit(",") %>%
+    unlist() %>%
+    stringr::str_trim() %>%
+    unique()
+
+  # If NA, snapshot includes all years (2014/15 to current)
+  if (length(fys) == 0) {
+    end_year <- as.integer(
+      stringr::str_sub(
+        phsmethods::extract_fin_year(end_date()),
+        3, 4
+      )
+    )
+    fys <- paste0(14:end_year, 15:(end_year + 1))
+  } else {
+    fys <- convert_year_to_fyyear(fys)
+  }
+  # Set fys as environment variable
+  Sys.setenv(
+    fys = paste(fys, collapse = ","),
+  )
+
+  # Set up for episode/individual processing
+} else if (nrow(linkage_control_sheet > 0)) {
+  # Set run stage
+  run_stage <- linkage_control_sheet$linkage_type
+
+  # Pull reporting period & set as environment variable
+  reporting_period <- data_control_sheet$reporting_period
+  Sys.setenv(reporting_period = reporting_period)
+
+  # Set run id for extracts to use in linkage
+  dataset_run_id <- data_control_sheet$dataset_run_id
+}
+
+# Get benchmarks for tests
+# test_control_sheet <- test_control_sheet %>%
+#  dplyr::filter(assessment_run_id == phs_run_id)
+
+benchmark_run_id <- test_control_sheet$benchmark_run_id
+benchmark_comparison_type <- test_control_sheet$test_type
+test_type <- strsplit(gsub("data", "extract", test_control_sheet$test_type), "-", fixed = TRUE)[[1]]
+# run_stage <- test_type[1]
+benchmark_comparison_type <- test_type[2]
+
+################################################################################ .
+## Include reporting of last run date of ACADME ----
+################################################################################ .
+
+if (isFALSE(BYOC_MODE)) {
+  denodo_connect <- createslf::get_denodo_connection(BYOC_MODE = BYOC_MODE)
+}
+
 dplyr::tbl(
   denodo_connect,
   dbplyr::in_schema("sdl", "sdl_byoc_acadme_load_detail")
@@ -84,79 +222,99 @@ if (isFALSE(BYOC_MODE)) {
   odbc::dbDisconnect(denodo_connect)
 }
 
-## Set up years to run ----
-# years <- createslf::years_to_run()
-year <- "1920"
+################################################################################ .
+# Extract Processing ----
+################################################################################ .
 
-## Build BYOC Output File Paths ----
-# When development is complete change to `types = "byoc_input_files"`
-byoc_output_files <- get_byoc_output_files(
-  year,
-  types = c(
-    # BOXI
-    "acute",
-    "ae",
-    "gp_ooh",
-    "homelessness",
-    "maternity",
-    "mh",
-    "nrs_deaths",
-    "outpatients",
+if (run_stage == "extract") {
+  ## Set up years to run ----
+  years <- createslf::years_to_run()
 
-    # Files
-    "cmh",
-    "dd",
-    "dn",
-    # "hhg",
-    # "sparra",
+  ## Build BYOC Output File Paths ----
+  # When development is complete change to `types = "byoc_input_files"`
+  byoc_output_files <- get_byoc_output_files(
+    years,
+    types = c(
+      # BOXI
+      "acute",
+      "ae",
+      "gp_ooh",
+      "homelessness",
+      "maternity",
+      "mh",
+      "nrs_deaths",
+      "outpatients",
 
-    # Social Care
-    "at",
-    "ch",
-    "client",
-    "hc",
-    "sds",
-    "sc_all_at",
-    "sc_all_ch",
-    "sc_all_hc",
-    "sc_all_sds",
-    "sc_demog_lookup",
+      # Files
+      "cmh",
+      "dd",
+      "dn",
+      # "hhg",
+      # "sparra",
 
-    # IT
-    "chi_deaths",
-    "ltc",
-    "pis",
+      # Social Care
+      "at",
+      "ch",
+      "client",
+      "hc",
+      "sds",
+      "sc_all_at",
+      "sc_all_ch",
+      "sc_all_hc",
+      "sc_all_sds",
+      "sc_demog_lookup",
 
-    # Costs
-    "ch_cost_lookup",
-    "dn_cost_lookup",
-    "hc_cost_lookup",
-    "ooh_cost_lookup",
+      # IT
+      "chi_deaths",
+      "ltc",
+      "pis",
 
-    # Look-ups
-    "combined_deaths",
-    "gpprac_lookup",
-    "homelessness_completeness",
-    "postcode_lookup"
-    # "demog_c",
-    # "service_c"
+      # Costs
+      "ch_cost_lookup",
+      "dn_cost_lookup",
+      "hc_cost_lookup",
+      "ooh_cost_lookup",
+
+      # Look-ups
+      "combined_deaths",
+      "gpprac_lookup",
+      "homelessness_completeness",
+      "postcode_lookup"
+      # "demog_c",
+      # "service_c"
+    )
   )
-)
 
-# targets ----
-logger::log_info("Targets started.")
+  # targets ----
+  logger::log_info("Targets started.")
 
-tryCatch(
-  log_tar_make(
-    script = "SDL_process/dummy_targets.R",
-    store = store_path,
-    reporter = "verbose"
-  ),
-  error = function(e) {
-    logger::log_error("Targets failed: {conditionMessage(e)}")
-    stop(e)
-  }
-)
-logger::log_info("Targets finished.")
+  tryCatch(
+    log_tar_make(
+      script = "SDL_process/dummy_targets.R",
+      store = store_path,
+      reporter = "verbose"
+    ),
+    error = function(e) {
+      logger::log_error("Targets failed: {conditionMessage(e)}")
+      stop(e)
+    }
+  )
+  logger::log_info("Targets finished.")
+}
+
+################################################################################ .
+# Episode Processing ----
+################################################################################ .
+if (run_stage == "episode") {
+  # years must be determined using the years present in the extracts
+}
+
+################################################################################ .
+# Individual Processing ----
+################################################################################ .
+if (run_stage == "individual") {
+  # years must be determined using the years present in the episode file
+}
+
 
 logger::log_info("Run SDL ended.")
