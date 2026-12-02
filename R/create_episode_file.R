@@ -7,8 +7,6 @@
 #' @param nsu_cohort the Non-service user cohort
 #' @param sc_client social care lookup file
 #' @param ltc_data the long term condition lookup
-#' @param demographic_cohort the demographic cohort file
-#' @param service_use_cohort the service use cohort file
 #' @param sparra_data the SPARRA dataset
 #' @param sparra_next_fy_data SPARRA dataset for the next FY
 #' @param hhg_data the HHG dataset
