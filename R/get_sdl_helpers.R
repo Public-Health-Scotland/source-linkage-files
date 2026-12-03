@@ -66,7 +66,7 @@ get_sdl_names <- function(dataset, version) {
     # Lookups
     # Care Home lookups
     "ch_name", "sdl_ch_name_lookup_source", NA_character_, NA_character_,
-    "uk_pc", "sdl_uk_postcode_list_source",  NA_character_, NA_character_,
+    "uk_pc", "sdl_uk_postcode_list_source", NA_character_, NA_character_,
     # Geography lookups
     "la_lookup", "sdl_laopendatalookup_source", NA_character_, NA_character_,
     "dz_pop", "sdl_datazone_population_source", NA_character_, NA_character_,
@@ -162,11 +162,11 @@ get_sdl_names <- function(dataset, version) {
 #' @export
 #' @family file path functions
 get_sdl_processed_data <- function(
-    year,
-    type,
-    BYOC_MODE,
-    run_id = NULL,
-    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE)
+  year,
+  type,
+  BYOC_MODE,
+  run_id = NULL,
+  denodo_connect = get_denodo_connection(BYOC_MODE = FALSE)
 ) {
   log_slf_event(stage = "read", status = "start", type = type, year = year)
 
@@ -242,4 +242,3 @@ get_sdl_processed_data <- function(
 
   return(data)
 }
-
