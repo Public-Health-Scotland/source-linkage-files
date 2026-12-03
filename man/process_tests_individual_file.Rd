@@ -7,7 +7,9 @@
 process_tests_individual_file(
   data,
   year,
-  BYOC_MODE,
+  BYOC_MODE = FALSE,
+  denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+  file_location = "denodo",
   benchmark_run_id = NA,
   run_id = NA,
   run_date_time = NA
@@ -20,6 +22,10 @@ process_tests_individual_file(
 
 \item{BYOC_MODE}{BYOC_MODE}
 
+\item{denodo_connect}{Connection to Denodo}
+
+\item{file_location}{Location of file - denodo or local}
+
 \item{benchmark_run_id}{benchmark_run_id}
 
 \item{run_id}{run_id}
@@ -28,5 +34,6 @@ process_tests_individual_file(
 }
 \description{
 Takes the processed individual file and produces
-a test comparison with the previous data. This is written to disk as an xlsx.
+a test comparison with the previous data. This is returned for stacking in BYOC
+mode or written to disk as an xlsx in local mode.
 }
