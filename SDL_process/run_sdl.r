@@ -200,28 +200,21 @@ if (run_stage == "episode") {
     ## Read processed data and create episode file
     log_ep_message("read_data", year)
 
-    processed_data_list <- list(
-      "ae" = read_file(get_source_extract_path(year = year, type = "ae", BYOC_MODE = BYOC_MODE)),
-      "acute" = read_file(get_source_extract_path(year = year, type = "acute", BYOC_MODE = BYOC_MODE)),
-      "at" = read_file(get_source_extract_path(year = year, type = "at", BYOC_MODE = BYOC_MODE)),
-      "ch" = read_file(get_source_extract_path(year = year, type = "ch", BYOC_MODE = BYOC_MODE)),
-      "cmh" = read_file(get_source_extract_path(year = year, type = "cmh", BYOC_MODE = BYOC_MODE)),
-      "nrs_deaths" = read_file(get_source_extract_path(year = year, type = "nrs_deaths", BYOC_MODE = BYOC_MODE)),
-      "district_nursing" = read_file(get_source_extract_path(year = year, type = "dn", BYOC_MODE = BYOC_MODE)),
-      "gp_ooh" = read_file(get_source_extract_path(year = year, type = "gp_ooh", BYOC_MODE = BYOC_MODE)),
-      "hc" = read_file(get_source_extract_path(year = year, type = "hc", BYOC_MODE = BYOC_MODE)),
-      "homelessness" = read_file(get_source_extract_path(year = year, type = "homelessness", BYOC_MODE = BYOC_MODE)),
-      "maternity" = read_file(get_source_extract_path(year = year, type = "maternity", BYOC_MODE = BYOC_MODE)),
-      "mental_health" = read_file(get_source_extract_path(year = year, type = "mh", BYOC_MODE = BYOC_MODE)),
-      "outpatients" = read_file(get_source_extract_path(year = year, type = "outpatients", BYOC_MODE = BYOC_MODE)),
-      "pis" = read_file(get_source_extract_path(year = year, type = "pis", BYOC_MODE = BYOC_MODE)),
-      "sds" = read_file(get_source_extract_path(year = year, type = "sds", BYOC_MODE = BYOC_MODE))
+    processed_data_list <- get_processed_data_list(
+      year = year,
+      type,
+      BYOC_MODE = BYOC_MODE,
+      run_id = run_id
     )
 
     log_ep_message("creating", year)
 
-    episode_file <- create_episode_file(processed_data_list,
+    episode_file <- create_episode_file(
+      processed_data_list,
       year = year,
+      BYOC_MODE = BYOC_MODE,
+      run_id = run_id,
+      run_date_time = run_date_time,
       write_temp_to_disk = write_temp_to_disk
     )
 
@@ -229,6 +222,8 @@ if (run_stage == "episode") {
       data = episode_file,
       year = year,
       BYOC_MODE = BYOC_MODE,
+      denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+      file_location = "denodo",
       benchmark_run_id = benchmark_run_id,
       run_id = run_id,
       run_date_time = run_date_time
@@ -270,21 +265,36 @@ if (run_stage == "individual") {
         )
       }
 
-      episode_file <- arrow::read_parquet(get_slf_episode_path(year = year)) # TO - DO: Will need
-      # to be edited to change where episode file is read from in denodo.
+      # Read file from denodo
+      if (isTRUE(BYOC_MODE)) {
+        episode_file <- suppressMessages(read_slf_table(
+          years = year,
+          file_version = "episode",
+          denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+          run_id = run_id,
+          BYOC_MODE = BYOC_MODE
+        ))
+
+        # Read file from hscdiip
+      } else {
+        episode_file <- arrow::read_parquet(get_slf_episode_path(year = year))
+      }
 
       log_ind_message("creating", year)
 
       individual_file <- create_individual_file(
         episode_file,
         year = year,
-        write_temp_to_disk = write_temp_to_disk
+        write_temp_to_disk = write_temp_to_disk,
+        BYOC_MODE = BYOC_MODE
       )
 
       individual_tests <- process_tests_individual_file(
         data = individual_file,
         year = year,
         BYOC_MODE = BYOC_MODE,
+        denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+        file_location = "denodo",
         benchmark_run_id = benchmark_run_id,
         run_id = run_id,
         run_date_time = run_date_time
