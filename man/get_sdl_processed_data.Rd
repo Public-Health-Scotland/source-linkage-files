@@ -2,18 +2,26 @@
 % Please edit documentation in R/get_sdl_helpers.R
 \name{get_sdl_processed_data}
 \alias{get_sdl_processed_data}
-\title{Get SDL Processed Data}
+\title{Get SDL Processed Data for episode file}
 \usage{
-get_sdl_processed_data(type, year, denodo_connect = NULL, BYOC_MODE)
+get_sdl_processed_data(
+  year,
+  type,
+  BYOC_MODE,
+  run_id = NULL,
+  denodo_connect = get_denodo_connection(BYOC_MODE = FALSE)
+)
 }
 \arguments{
-\item{type}{Name of dataset (e.g. "acute").}
-
 \item{year}{Financial year.}
 
-\item{denodo_connect}{A Denodo connection object.}
+\item{type}{Name of dataset (e.g. "acute").}
 
 \item{BYOC_MODE}{Logical. TRUE or FALSE.}
+
+\item{run_id}{run_id from BYOC control sheet}
+
+\item{denodo_connect}{A Denodo connection object.}
 }
 \value{
 data
