@@ -86,8 +86,11 @@ read_extract_maternity <- function(
       uri = "maternity_unique_record_identifier",
       yearstay = "occupied_bed_days"
     ) %>%
-    # Collect and get anonymous CHI
+    # Collect
     dplyr::collect() %>%
+    # Remove leading/trailing white space and convert empty strings to NA
+    dplyr::mutate(across(where(is.character), ~ dplyr::na_if(trimws(.x), ""))) %>%
+    # Get anonymous CHI
     slfhelper::get_anon_chi("chi")
 
   log_slf_event(stage = "read", status = "complete", type = "maternity", year = year)
