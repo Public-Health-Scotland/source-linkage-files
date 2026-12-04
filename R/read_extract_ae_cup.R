@@ -44,8 +44,8 @@ read_extract_ae_cup <- function(
     ) %>%
     # Collect
     dplyr::collect() %>%
-    # Convert " " to NA
-    dplyr::mutate(across(where(is.character), ~ dplyr::na_if(.x, " ")))
+    # Remove leading/trailing white space and convert empty strings to NA
+    dplyr::mutate(across(where(is.character), ~ dplyr::na_if(trimws(.x), "")))
 
   log_slf_event(stage = "read", status = "complete", type = "ae_cup", year = year)
 

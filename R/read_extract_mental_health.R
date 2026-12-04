@@ -93,8 +93,8 @@ read_extract_mental_health <- function(
     ) %>%
     # Collect
     dplyr::collect() %>%
-    # Convert " " to NA
-    dplyr::mutate(across(where(is.character), ~ dplyr::na_if(.x, " "))) %>%
+    # Remove leading/trailing white space and convert empty strings to NA
+    dplyr::mutate(across(where(is.character), ~ dplyr::na_if(trimws(.x), ""))) %>%
     # Get anonymous CHI
     slfhelper::get_anon_chi("chi") %>%
     # Replace NA in cost_total_net with 0
@@ -105,7 +105,8 @@ read_extract_mental_health <- function(
     dplyr::mutate(
       costsfy = as.double(.data$costsfy),
       costmonthnum = as.double(.data$costmonthnum),
-      uri = as.character(.data$uri)
+      uri = as.character(.data$uri),
+      stadm = as.integer(.data$stadm)
     )
 
   log_slf_event(stage = "read", status = "complete", type = "mh", year = year)

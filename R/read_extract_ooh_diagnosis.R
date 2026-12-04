@@ -41,8 +41,8 @@ read_extract_ooh_diagnosis <- function(
     dplyr::distinct() %>%
     # Collect
     dplyr::collect() %>%
-    # Convert " " to NA
-    dplyr::mutate(across(where(is.character), ~ dplyr::na_if(.x, " "))) %>%
+    # Remove leading/trailing white space and convert empty strings to NA
+    dplyr::mutate(across(where(is.character), ~ dplyr::na_if(trimws(.x), ""))) %>%
     tidyr::drop_na(readcode)
 
   log_slf_event(stage = "read", status = "complete", type = "gp_ooh-d", year = year)

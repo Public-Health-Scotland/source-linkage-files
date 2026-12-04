@@ -43,8 +43,8 @@ read_extract_gp_ooh_cup <- function(
     ) %>%
     # Collect
     dplyr::collect() %>%
-    # Convert " " to NA
-    dplyr::mutate(across(where(is.character), ~ dplyr::na_if(.x, " "))) %>%
+    # Remove leading/trailing white space and convert empty strings to NA
+    dplyr::mutate(across(where(is.character), ~ dplyr::na_if(trimws(.x), ""))) %>%
     # Drop duplicates
     dplyr::distinct(
       record_keydate1,

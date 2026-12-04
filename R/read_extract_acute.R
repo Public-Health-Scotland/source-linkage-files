@@ -109,10 +109,14 @@ read_extract_acute <- function(
     ) %>%
     # Collect
     dplyr::collect() %>%
-    # Convert " " to NA
-    dplyr::mutate(across(where(is.character), ~ dplyr::na_if(.x, " "))) %>%
+    # Remove leading/trailing white space and convert empty strings to NA
+    dplyr::mutate(across(where(is.character), ~ dplyr::na_if(trimws(.x), ""))) %>%
     # Get anonymous CHI
-    slfhelper::get_anon_chi("chi")
+    slfhelper::get_anon_chi("chi") %>%
+    # Replace NA in cost_total_net with 0
+    dplyr::mutate(
+      cost_total_net = tidyr::replace_na(.data[["cost_total_net"]], 0.0)
+    )
 
   log_slf_event(stage = "read", status = "complete", type = "acute", year = year)
 

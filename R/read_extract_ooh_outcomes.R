@@ -40,8 +40,8 @@ read_extract_ooh_outcomes <- function(
     ) %>%
     # Collect
     dplyr::collect() %>%
-    # Convert " " to NA
-    dplyr::mutate(across(where(is.character), ~ dplyr::na_if(.x, " "))) %>%
+    # Remove leading/trailing white space and convert empty strings to NA
+    dplyr::mutate(across(where(is.character), ~ dplyr::na_if(trimws(.x), ""))) %>%
     dplyr::distinct()
 
   log_slf_event(stage = "read", status = "complete", type = "gp_ooh-o", year = year)
