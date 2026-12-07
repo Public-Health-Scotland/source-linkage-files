@@ -56,8 +56,10 @@ setup_tests_file_name <- function(sheet_name,
   folder_path <- fs::path(
     get_slf_dir(),
     "Tests",
-    fy(),
-    qtr(),
+    # TODO: Revert this change
+    #fy(),
+    #qtr(),
+    "byoc_test",
     tests_to_combine
   )
 
@@ -440,8 +442,10 @@ get_test_results_path <- function(
     test_results_path <- fs::path(
       get_slf_dir(),
       "Tests",
-      fy(),
-      qtr(),
+      # TODO: Revert this change
+      #fy(),
+      #qtr(),
+      "byoc_test",
       file_name
     )
   }
@@ -526,8 +530,10 @@ format_stacked_tests <- function(
     test_results_path <- fs::path(
       get_slf_dir(),
       "Tests",
-      fy(),
-      qtr(),
+      # TODO: Revert this change
+      #fy(),
+      #qtr(),
+      "byoc_test",
       file_name
     )
 

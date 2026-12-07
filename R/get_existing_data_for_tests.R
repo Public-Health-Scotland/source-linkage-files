@@ -48,6 +48,11 @@ get_existing_data_for_tests <- function(
     stop("`benchmark_run_id` and `denodo_connect` must be provided if using data from Denodo.")
   }
 
+  # TODO: Remove when ep and indiv files have a run_id
+  if (file_version %in% c("episode", "individual")) {
+    benchmark_run_id <- NULL
+  }
+
   # Look-ups cannot pull from episode/individual file
   # These extracts did not previously use get_existing_data_for_tests()
   # (client, demog, chi_deaths, ltc, pc_lookup, gpprac_lookup)
