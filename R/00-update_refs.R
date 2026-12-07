@@ -126,10 +126,10 @@ end_date <- function() {
   )
 
   reporting_period_end <- dplyr::case_when(
-    reporting_period_month == "Jun" ~ paste0("30-06-", reporting_period_year),
-    reporting_period_month == "Sep" ~ paste0("30-09-", reporting_period_year),
-    reporting_period_month == "Dec" ~ paste0("31-12-", reporting_period_year),
-    reporting_period_month == "Mar" ~ paste0("31-03-", reporting_period_year),
+    tolower(reporting_period_month) == "jun" ~ paste0("30-06-", reporting_period_year),
+    tolower(reporting_period_month) == "sep" ~ paste0("30-09-", reporting_period_year),
+    tolower(reporting_period_month) == "dec" ~ paste0("31-12-", reporting_period_year),
+    tolower(reporting_period_month) == "mar" ~ paste0("31-03-", reporting_period_year),
     TRUE ~ NA_character_
   )
 
