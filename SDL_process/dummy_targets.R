@@ -78,7 +78,7 @@ tar_option_set(
 # Define years and test type
 years_to_run <- "1920"
 benchmark_run_id <- 3
-benchmark_comparison_type <- "extract"
+benchmark_comparison_type <- "episode"
 
 ################################################################################ .
 # Stage 2 - Run Targets ----
@@ -1155,12 +1155,9 @@ year_targets <- tar_map(
   tar_target(
     # Target name
     source_nrs_deaths_extract,
-    # Function: Use this anonymous function with redundant but necessary refined_death
-    # to make sure reading year-specific NRS deaths extracts after it is produced
-    (\(year, refined_death_data) {
-      createslf::read_file(get_source_extract_path(year, "nrs_deaths", BYOC_MODE = BYOC_MODE)) %>%
-        as.data.frame()
-    })(year, refined_death_data)
+    refined_death_data %>%
+      dplyr::filter(.data$year == .env$year) %>%
+      as.data.frame()
   ),
   # TEST - NRS Deaths
   tar_target(
