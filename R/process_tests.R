@@ -253,9 +253,16 @@ process_tests <- function(data,
       "run_date_time",
       "benchmark_comparison_type",
       "benchmark_run_id"
-    ) %>%
-    # Write tests
-    write_tests_xlsx(sheet_name = type, year, workbook_name = workbook, BYOC_MODE = BYOC_MODE)
+    )
+
+  # Convert year to NULL if "all"
+  if(year == "all"){
+    write_year <- NULL
+  }
+
+  # Write tests
+  comparison %>%
+    write_tests_xlsx(sheet_name = type, write_year, workbook_name = workbook, BYOC_MODE = BYOC_MODE)
 
   log_slf_event(stage = "test", status = "complete", type = type, year = year)
 
