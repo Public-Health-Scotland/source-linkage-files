@@ -33,7 +33,10 @@ read_lookup_sc_demographics <- function(
       "extract_date"
     ) %>%
     # Collect
-    dplyr::collect()
+    dplyr::collect() %>%
+    dplyr::filter(
+      .data$period <= sc_end_qt()
+    )
 
   latest_quarter <- sc_demog %>%
     dplyr::arrange(dplyr::desc(.data$period)) %>%

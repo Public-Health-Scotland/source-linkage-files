@@ -34,7 +34,10 @@ read_sc_all_alarms_telecare <- function(
     ) %>%
     dplyr::distinct() %>%
     # Collect
-    dplyr::collect()
+    dplyr::collect() %>%
+    dplyr::filter(
+      .data$period <= sc_end_qt()
+    )
 
   latest_quarter <- at_full_data %>%
     dplyr::arrange(dplyr::desc(.data$period)) %>%

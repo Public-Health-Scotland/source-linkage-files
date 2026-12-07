@@ -34,7 +34,10 @@ read_sc_all_sds <- function(
     ) %>%
     dplyr::distinct() %>%
     # Collect
-    dplyr::collect()
+    dplyr::collect() %>%
+    dplyr::filter(
+      .data$period <= sc_end_qt()
+    )
 
   latest_quarter <- sds_full_data %>%
     dplyr::arrange(dplyr::desc(.data$period)) %>%
