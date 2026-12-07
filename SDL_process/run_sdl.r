@@ -65,7 +65,6 @@ store_path <- dplyr::if_else(
 
 ## Set variables using Control Sheets in BYOC mode ----
 if (BYOC_MODE) {
-
   # Data Control Sheet
   data_control_sheet <- dplyr::tbl(
     denodo_connect,
@@ -87,7 +86,6 @@ if (BYOC_MODE) {
 
   # Set up for extract processing
   if (nrow(data_control_sheet) > 0) {
-
     # Set run stage
     run_stage <- "extract"
 
@@ -130,7 +128,9 @@ if (BYOC_MODE) {
       end_year <- as.integer(
         stringr::str_sub(
           phsmethods::extract_fin_year(end_date()),
-          3, 4))
+          3, 4
+        )
+      )
       fys <- paste0(14:end_year, 15:(end_year + 1))
     } else {
       fys <- convert_year_to_fyyear(fys)
@@ -143,13 +143,13 @@ if (BYOC_MODE) {
         data_control_sheet$benchmark_run_id, "phs_run_id", BYOC_MODE
       ),
       benchmark_comparison_type = strsplit(
-        gsub("data", "extract", data_control_sheet$test_type), "-", fixed = TRUE
+        gsub("data", "extract", data_control_sheet$test_type), "-",
+        fixed = TRUE
       )[[1]][2]
     )
 
-  # Set up for episode/individual processing
+    # Set up for episode/individual processing
   } else {
-
     # Linkage Control Sheet
     linkage_control_sheet <- dplyr::tbl(
       denodo_connect,
@@ -186,7 +186,7 @@ if (BYOC_MODE) {
     )
   }
 
-# Get environment variables if running locally
+  # Get environment variables if running locally
 } else {
   run_stage <- Sys.getenv("run_stage")
   reporting_period <- Sys.getenv("reporting_period")
