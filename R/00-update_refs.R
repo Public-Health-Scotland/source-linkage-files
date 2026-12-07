@@ -37,6 +37,17 @@ end_date <- function() {
 }
 
 
+#' Social Care End Quarter
+#'
+#' @return Get the last validated quarter for Social Care Extracts
+#' @export
+#'
+sc_end_qt <- function() {
+  sc_end_qt <- "2026Q1"
+  return(sc_end_qt)
+}
+
+
 #' Check data exists for a year
 #'
 #' @description  Check there is data available for a given year

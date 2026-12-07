@@ -37,7 +37,10 @@ read_sc_all_care_home <- function(
     ) %>%
     dplyr::distinct() %>%
     # Collect
-    dplyr::collect()
+    dplyr::collect() %>%
+    dplyr::filter(
+      .data$period <= sc_end_qt()
+    )
 
   latest_quarter <- ch_data %>%
     dplyr::arrange(dplyr::desc(.data$period)) %>%

@@ -49,7 +49,10 @@ read_lookup_sc_client <- function(
     dplyr::collect()
 
   # Bind client FY and QTR extracts together
-  client_extract <- rbind(client_fy_extract, client_qtr_extract)
+  client_extract <- rbind(client_fy_extract, client_qtr_extract) %>%
+    dplyr::filter(
+      .data$period <= sc_end_qt()
+    )
 
   # Select variables
   client_data <- client_extract %>%

@@ -53,7 +53,10 @@ read_sc_all_home_care <- function(
     # Drop rows start date after end date
     dplyr::distinct() %>%
     # Collect
-    dplyr::collect()
+    dplyr::collect() %>%
+    dplyr::filter(
+      .data$period <= sc_end_qt()
+    )
 
   latest_quarter <- home_care_data %>%
     dplyr::arrange(dplyr::desc(.data$period)) %>%
