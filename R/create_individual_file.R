@@ -898,11 +898,19 @@ clean_up_gender <- function(individual_file) {
 #' @param hbrescode_var hbrescode variable
 #'
 join_slf_lookup_vars <- function(individual_file,
-                                 slf_postcode_lookup = read_file(get_slf_postcode_path()),
-                                 slf_gpprac_lookup = read_file(
-                                   get_slf_gpprac_path(),
-                                   col_select = c("gpprac", "cluster", "hbpraccode")
+                                 slf_pc_lookup = get_sdl_processed_data(year,
+                                   type = "slf_pc_lookup",
+                                   denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+                                   BYOC_MODE = BYOC_MODE,
+                                   run_id = run_id
                                  ),
+                                 slf_gpprac_lookup = get_sdl_processed_data(year,
+                                   type = "slf_gpprac_lookup",
+                                   denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+                                   BYOC_MODE = BYOC_MODE,
+                                   run_id = run_id
+                                 ) %>%
+                                   dplyr::select(c("gpprac", "cluster", "hbpraccode")),
                                  hbrescode_var = "hb2018") {
   individual_file <- individual_file %>%
     dplyr::left_join(
