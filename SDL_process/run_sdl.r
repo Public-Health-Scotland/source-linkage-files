@@ -65,6 +65,7 @@ if (tolower(BYOC_MODE) %in% c("true", "t")) {
 # run_id <- Sys.getenv("run_id")
 # run_date_time <- Sys.getenv("run_date_time")
 run_date_time <- script_run_time
+run_id <- 3L
 
 ## Include reporting of last run date of ACADME ----
 if (isFALSE(BYOC_MODE)) {
@@ -92,49 +93,50 @@ year <- "1920"
 write_temp_to_disk <- FALSE
 console_outputs <- FALSE
 
-# ## Build BYOC Output File Paths ----
-# byoc_output_files <- get_byoc_output_files(
-#   year,
-#   types = c(
-#     # "ae",
-#     # "acute",
-#     # "cmh",
-#     # "dd",
-#     # "dn",
-#     # "dn_cost_lookup",
-#     # "gp_ooh",
-#     # "homelessness",
-#     # "homelessness_completeness",
-#     # "ltc",
-#     # "maternity",
-#     # "mh",
-#     # "nrs_deaths",
-#     # "ooh_cost_lookup",
-#     # "outpatients",
-#
-#     # Year-Specific Social Care
-#     "at",
-#     "ch",
-#     "hc",
-#     "sds",
-#     # All-Year Social Care
-#     "sc_all_at",
-#     "sc_all_ch",
-#     "sc_all_hc",
-#     "sc_all_sds",
-#     "sc_demog_lookup",
-#     # Deaths (for Care Homes)
-#     "chi_deaths",
-#     "nrs_deaths",
-#     "combined_deaths",
-#     # Costs
-#     "ch_cost_lookup",
-#     "hc_cost_lookup",
-#     # Look-ups
-#     "postcode_lookup",
-#     "gpprac_lookup"
-#   )
-# )
+## Build BYOC Output File Paths ----
+byoc_output_files <- get_byoc_output_files(
+  year,
+  types = c(
+    "ep"
+    # "ae",
+    # "acute",
+    # "cmh",
+    # "dd",
+    # "dn",
+    # "dn_cost_lookup",
+    # "gp_ooh",
+    # "homelessness",
+    # "homelessness_completeness",
+    # "ltc",
+    # "maternity",
+    # "mh",
+    # "nrs_deaths",
+    # "ooh_cost_lookup",
+    # "outpatients",
+
+    # # Year-Specific Social Care
+    # "at",
+    # "ch",
+    # "hc",
+    # "sds",
+    # # All-Year Social Care
+    # "sc_all_at",
+    # "sc_all_ch",
+    # "sc_all_hc",
+    # "sc_all_sds",
+    # "sc_demog_lookup",
+    # # Deaths (for Care Homes)
+    # "chi_deaths",
+    # "nrs_deaths",
+    # "combined_deaths",
+    # # Costs
+    # "ch_cost_lookup",
+    # "hc_cost_lookup",
+    # # Look-ups
+    # "postcode_lookup",
+    # "gpprac_lookup"
+  )
+)
 # # using homelessness for test purpose. When development is complete,
 # # we change to "types = "byoc_input_files""
 # # can always use any other type for testing also
