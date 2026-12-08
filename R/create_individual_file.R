@@ -69,35 +69,35 @@ create_individual_file <- function(
     remove_blank_chi() %>%
     add_cij_columns() %>%
     add_all_columns(year = year) %>%
-    write_temp_data(year, file_name = "indiv_temp1", write_temp_to_disk)
+    write_temp_data(year, file_name = "indiv_temp1", write_temp_to_disk, BYOC_MODE = BYOC_MODE)
 
   if (!check_year_valid(year, type = c("ch", "hc", "at", "sds"))) {
     individual_file <- individual_file %>%
       aggregate_by_chi(year = year, exclude_sc_var = TRUE) %>%
-      write_temp_data(year, file_name = "indiv_temp2", write_temp_to_disk)
+      write_temp_data(year, file_name = "indiv_temp2", write_temp_to_disk, BYOC_MODE = BYOC_MODE)
   } else {
     individual_file <- individual_file %>%
       aggregate_ch_episodes() %>%
       clean_up_ch(year) %>%
       aggregate_by_chi(year = year, exclude_sc_var = FALSE) %>%
-      write_temp_data(year, file_name = "indiv_temp2", write_temp_to_disk)
+      write_temp_data(year, file_name = "indiv_temp2", write_temp_to_disk, BYOC_MODE = BYOC_MODE)
   }
 
   individual_file <- individual_file %>%
     recode_gender() %>%
     clean_individual_file(year) %>%
     join_cohort_lookups(year) %>%
-    write_temp_data(year, file_name = "indiv_temp3", write_temp_to_disk) %>%
+    write_temp_data(year, file_name = "indiv_temp3", write_temp_to_disk, BYOC_MODE = BYOC_MODE) %>%
     add_homelessness_flag(year, lookup = homelessness_lookup) %>%
     match_on_ltcs(year) %>%
     join_deaths_data(year) %>%
     join_sparra_hhg(year, BYOC_MODE = BYOC_MODE) %>%
-    write_temp_data(year, file_name = "indiv_temp4", write_temp_to_disk) %>%
     join_slf_lookup_vars() %>%
+    write_temp_data(year, file_name = "indiv_temp4", write_temp_to_disk, BYOC_MODE = BYOC_MODE) %>%
     dplyr::mutate(year = year) %>%
     add_hri_variables(chi_variable = "anon_chi") %>%
     add_keep_population_flag(year) %>%
-    write_temp_data(year, file_name = "indiv_temp5", write_temp_to_disk) %>%
+    write_temp_data(year, file_name = "indiv_temp5", write_temp_to_disk, BYOC_MODE = BYOC_MODE) %>%
     join_sc_client(year, file_type = "individual") %>%
     # temporary fix of extra column `fy`
     dplyr::select(-fy)
