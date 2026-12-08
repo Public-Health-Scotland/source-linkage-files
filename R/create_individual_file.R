@@ -226,9 +226,10 @@ create_individual_file <- function(
     order_indiv_cols()
 
   if (write_to_disk) {
-    slf_indiv_path <- get_slf_individual_path(year, check_mode = "write")
-
-    write_file(individual_file, slf_indiv_path, group_id = 3356) # sourcedev owner
+    write_file(individual_file, get_slf_individual_path(year, BYOC_MODE, check_mode = "write"),
+      group_id = 3356, # sourcedev owner
+      BYOC_MODE = BYOC_MODE
+    )
   }
 
   return(individual_file)
