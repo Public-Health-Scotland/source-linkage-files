@@ -70,9 +70,11 @@ flag_non_scottish_residents <- function(
 add_hri_variables <- function(
   data,
   chi_variable = "anon_chi",
-  slf_pc_lookup = read_file(
-    get_slf_postcode_path(),
-    col_select = "postcode"
+  slf_pc_lookup = get_sdl_processed_data(year,
+    type = "slf_pc_lookup",
+    denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+    BYOC_MODE = BYOC_MODE,
+    run_id = run_id
   )
 ) {
   hri_lookup <- data %>%

@@ -12,8 +12,14 @@
 add_keep_population_flag <- function(
   individual_file,
   year,
-  pop_estimates = get_datazone_pop_data(BYOC_MODE = BYOC_MODE),
-  locality_data = get_locality_data(BYOC_MODE = BYOC_MODE),
+  pop_estimates = get_datazone_pop_data(
+    denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+    BYOC_MODE = BYOC_MODE
+  ),
+  locality_data = get_locality_data(
+    denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+    BYOC_MODE = BYOC_MODE
+  ),
   BYOC_MODE
 ) {
   log_ep_substage(sub_stage = "Add keep_population flag", status = "start", year = year)
