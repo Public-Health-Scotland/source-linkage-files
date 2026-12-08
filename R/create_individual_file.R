@@ -151,19 +151,19 @@ create_individual_file <- function(
   individual_file <- individual_file %>%
     recode_gender() %>%
     clean_individual_file(year) %>%
-    join_cohort_lookups(year) %>%
+    join_cohort_lookups(year, BYOC_MODE = BYOC_MODE) %>%
     write_temp_data(year, file_name = "indiv_temp3", write_temp_to_disk, BYOC_MODE = BYOC_MODE) %>%
     add_homelessness_flag(year, lookup = homelessness_lookup) %>%
-    match_on_ltcs(year) %>%
-    join_deaths_data(year) %>%
-    join_sparra_hhg(year, BYOC_MODE = BYOC_MODE) %>%
-    join_slf_lookup_vars() %>%
+    match_on_ltcs(year, ltc_data) %>%
+    join_deaths_data(year, slf_deaths_lookup = slf_deaths_lookup) %>%
+    join_sparra_hhg(year, sparra_data, sparra_next_fy_data, hhg_data, hhg_next_fy_data, BYOC_MODE = BYOC_MODE) %>%
     write_temp_data(year, file_name = "indiv_temp4", write_temp_to_disk, BYOC_MODE = BYOC_MODE) %>%
+    join_slf_lookup_vars(slf_pc_lookup, slf_gpprac_lookup) %>%
     dplyr::mutate(year = year) %>%
-    add_hri_variables(chi_variable = "anon_chi") %>%
-    add_keep_population_flag(year) %>%
+    add_hri_variables(chi_variable = "anon_chi", slf_pc_lookup) %>%
+    add_keep_population_flag(year, pop_estimates, locality_data) %>%
     write_temp_data(year, file_name = "indiv_temp5", write_temp_to_disk, BYOC_MODE = BYOC_MODE) %>%
-    join_sc_client(year, file_type = "individual") %>%
+    join_sc_client(year, sc_client = sc_client, file_type = "individual") %>%
     # temporary fix of extra column `fy`
     dplyr::select(-fy)
 
