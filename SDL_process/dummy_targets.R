@@ -1150,14 +1150,17 @@ year_targets <- tar_map(
     )
   ),
 
-  ### NRS Deaths -------------------------------------------------------------
+  ### NRS Deaths ---------------------------------------------------------------
   # PROCESS - NRS Deaths
   tar_target(
     # Target name
     source_nrs_deaths_extract,
-    refined_death_data %>%
-      dplyr::filter(.data$year == .env$year) %>%
-      as.data.frame()
+    # Function: Use this anonymous function with redundant but necessary refined_death
+    # to make sure reading year-specific NRS deaths extracts after it is produced
+    (\(year, refined_death_data) {
+      createslf::read_file(get_source_extract_path(year, "nrs_deaths", BYOC_MODE = BYOC_MODE)) %>%
+        as.data.frame()
+    })(year, refined_death_data)
   ),
   # TEST - NRS Deaths
   tar_target(

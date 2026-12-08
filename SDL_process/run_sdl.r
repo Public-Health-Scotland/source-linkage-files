@@ -181,6 +181,7 @@ if (run_stage == "extract") {
   log_tar_message("combining_tests")
   createslf::combine_tests()
   log_tar_message("all_complete")
+
 }
 
 # Episode file processing ----
