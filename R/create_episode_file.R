@@ -112,12 +112,6 @@ create_episode_file <- function(
   processed_data_list <- purrr::discard(processed_data_list, ~ is.null(.x) | identical(.x, tibble::tibble()))
 
   episode_file <- dplyr::bind_rows(processed_data_list) %>%
-    dplyr::mutate(
-      dplyr::across(
-        where(~ inherits(.x, "integer64")),
-        as.double
-      )
-    ) %>%
     write_temp_data(year, file_name = "ep_temp1", write_temp_to_disk, BYOC_MODE = BYOC_MODE) %>%
     add_homelessness_flag(year, lookup = homelessness_lookup) %>%
     add_homelessness_date_flags(year, lookup = homelessness_lookup) %>%
