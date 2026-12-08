@@ -177,6 +177,10 @@ if (run_stage == "extract") {
   )
 
   logger::log_info("Targets finished.")
+
+  log_tar_message("combining_tests")
+  createslf::combine_tests()
+  log_tar_message("all_complete")
 }
 
 # Episode file processing ----

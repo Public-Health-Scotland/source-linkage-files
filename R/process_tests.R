@@ -258,6 +258,8 @@ process_tests <- function(data,
   # Convert year to NULL if "all"
   if(year == "all"){
     write_year <- NULL
+  } else {
+    write_year <- year
   }
 
   # Write tests
