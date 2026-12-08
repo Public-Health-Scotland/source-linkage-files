@@ -14,10 +14,75 @@
 create_individual_file <- function(
   episode_file,
   year,
-  homelessness_lookup = create_homelessness_lookup(year),
+  homelessness_lookup = create_homelessness_lookup(year,
+    homelessness_data = get_sdl_processed_data(year,
+      type = "homelessness",
+      denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+      BYOC_MODE = BYOC_MODE,
+      run_id = run_id
+    )
+  ),
+  ltc_data = get_sdl_processed_data(year,
+    type = "ltc",
+    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+    BYOC_MODE = BYOC_MODE,
+    run_id = run_id
+  ),
+  slf_deaths_lookup = get_sdl_processed_data(year,
+    type = "combined_deaths",
+    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+    BYOC_MODE = BYOC_MODE,
+    run_id = run_id
+  ),
+  sparra_data = get_sparra_data(year,
+    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+    BYOC_MODE = BYOC_MODE
+  ),
+  sparra_next_fy_data = get_sparra_data(
+    year = next_fy(year),
+    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+    BYOC_MODE = BYOC_MODE
+  ),
+  hhg_data = get_hhg_data(year,
+    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+    BYOC_MODE = BYOC_MODE
+  ),
+  hhg_next_fy_data = get_hhg_data(
+    year = next_fy(year),
+    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+    BYOC_MODE = BYOC_MODE
+  ),
+  slf_pc_lookup = get_sdl_processed_data(year,
+    type = "slf_pc_lookup",
+    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+    BYOC_MODE = BYOC_MODE,
+    run_id = run_id
+  ),
+  slf_gpprac_lookup = get_sdl_processed_data(year,
+    type = "slf_gpprac_lookup",
+    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+    BYOC_MODE = BYOC_MODE,
+    run_id = run_id
+  ),
+  pop_estimates = get_datazone_pop_data(
+    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+    BYOC_MODE = BYOC_MODE
+  ),
+  locality_data = get_locality_data(
+    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+    BYOC_MODE = BYOC_MODE
+  ),
+  sc_client = get_sdl_processed_data(year,
+    type = "sc_client_processed",
+    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+    BYOC_MODE = BYOC_MODE,
+    run_id = run_id
+  ),
   write_to_disk = TRUE,
   write_temp_to_disk,
-  BYOC_MODE
+  BYOC_MODE,
+  run_id = run_id,
+  run_date_time = run_date_time
 ) {
   log_ind_substage("Create individual file", "started", year)
 
