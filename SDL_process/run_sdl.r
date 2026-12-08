@@ -97,7 +97,9 @@ console_outputs <- FALSE
 byoc_output_files <- get_byoc_output_files(
   year,
   types = c(
-    "ep"
+    "ep",
+    "demog_c",
+    "service_c"
     # "ae",
     # "acute",
     # "cmh",
