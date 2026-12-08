@@ -44,8 +44,6 @@ create_individual_file(
 \arguments{
 \item{episode_file}{Tibble containing episodic data.}
 
-\item{year}{The year to process, in FY format.}
-
 \item{homelessness_lookup}{the lookup file for homelessness}
 
 \item{ltc_data}{the long term condition lookup}
@@ -64,6 +62,10 @@ create_individual_file(
 
 \item{slf_gpprac_lookup}{the SLF gpprac lookup}
 
+\item{pop_estimates}{Population estimates file}
+
+\item{locality_data}{Locality data file}
+
 \item{sc_client}{social care lookup file}
 
 \item{write_to_disk}{write the final file to disk}
@@ -72,9 +74,9 @@ create_individual_file(
 
 \item{BYOC_MODE}{BYOC mode}
 
-\item{run_id}{Run ID}
+\item{run_id}{Run Identifier}
 
-\item{run_date_time}{time stamp}
+\item{run_date_time}{Time stamp}
 }
 \value{
 The processed individual file

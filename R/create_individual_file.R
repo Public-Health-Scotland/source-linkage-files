@@ -4,9 +4,22 @@
 #'
 #' @param episode_file Tibble containing episodic data.
 #' @param homelessness_lookup the lookup file for homelessness
+#' @param ltc_data the long term condition lookup
+#' @param slf_deaths_lookup the SLF deaths lookup (ALL)
+#' @param sparra_data the SPARRA dataset
+#' @param sparra_next_fy_data SPARRA dataset for the next FY
+#' @param hhg_data the HHG dataset
+#' @param hhg_next_fy_data HHG dataset for the next FY
+#' @param slf_pc_lookup the SLF postcode lookup
+#' @param slf_gpprac_lookup the SLF gpprac lookup
+#' @param pop_estimates Population estimates file
+#' @param locality_data Locality data file
+#' @param sc_client social care lookup file
+#' @param write_to_disk write the final file to disk
 #' @param write_temp_to_disk write intermediate data for investigation or debug
 #' @param BYOC_MODE BYOC mode
-#' @inheritParams create_episode_file
+#' @param run_id Run Identifier
+#' @param run_date_time Time stamp
 #'
 #' @return The processed individual file
 #' @family individual_file
