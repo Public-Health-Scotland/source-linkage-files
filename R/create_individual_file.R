@@ -994,7 +994,7 @@ join_slf_lookup_vars <- function(individual_file,
                                  hbrescode_var = "hb2018") {
   individual_file <- individual_file %>%
     dplyr::left_join(
-      slf_postcode_lookup,
+      slf_pc_lookup,
       by = "postcode"
     ) %>%
     dplyr::left_join(
