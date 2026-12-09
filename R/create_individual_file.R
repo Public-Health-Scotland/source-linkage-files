@@ -101,6 +101,7 @@ create_individual_file <- function(
 
   individual_file <- episode_file %>%
     dplyr::select(dplyr::any_of(c(
+      "run_id",
       "year",
       "anon_chi",
       "dob",
