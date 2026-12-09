@@ -993,6 +993,7 @@ join_slf_lookup_vars <- function(individual_file,
                                    dplyr::select(c("gpprac", "cluster", "hbpraccode")),
                                  hbrescode_var = "hb2018") {
   individual_file <- individual_file %>%
+    dplyr::select(-dplyr::any_of("lca")) %>%
     dplyr::left_join(
       slf_pc_lookup,
       by = "postcode"
