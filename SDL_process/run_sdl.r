@@ -102,7 +102,6 @@ if (isFALSE(BYOC_MODE)) {
 ################################################################################ .
 
 if (run_stage == "extract") {
-
   ## Build BYOC Output File Paths ----
   # When development is complete change to `types = "byoc_input_files"`
   byoc_output_files <- get_byoc_output_files(
@@ -177,12 +176,11 @@ if (run_stage == "extract") {
   logger::log_info("Targets finished.")
 
   # Combine tests if running locally ----
-  if(isFALSE(BYOC_MODE)){
+  if (isFALSE(BYOC_MODE)) {
     log_tar_message("combining_tests")
     createslf::combine_tests()
     log_tar_message("all_complete")
   }
-
 }
 
 ################################################################################ .
@@ -190,7 +188,6 @@ if (run_stage == "extract") {
 ################################################################################ .
 
 if (run_stage == "episode") {
-
   ## Build BYOC Output File Paths ----
   byoc_output_files <- get_byoc_output_files(
     years_to_run,
