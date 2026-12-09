@@ -1,6 +1,11 @@
+################################################################################ .
 # run_sdl.R
+################################################################################ .
 
+################################################################################ .
 # Setup ----
+################################################################################ .
+
 logger::log_info("Run SDL starts.")
 
 library(createslf)
@@ -44,7 +49,6 @@ library(crew)
 
 ## Detect BYOC_MODE ----
 BYOC_MODE <- Sys.getenv("BYOC_MODE")
-# Set up logger and system environment variable BYOC_MODE
 if (tolower(BYOC_MODE) %in% c("true", "t")) {
   logger::log_info("Detect run_sdl.r run on Denodo")
   BYOC_MODE <- TRUE
@@ -60,16 +64,31 @@ store_path <- dplyr::if_else(
   "/conf/sourcedev/Source_Linkage_File_Updates/_targets"
 )
 
+################################################################################ .
+# Set variables ----
+################################################################################ .
+
+run_stage <- "extract" # extract, episode, individual
+years_to_run <- "1920"
+run_date_time <- script_run_time
+write_temp_to_disk <- FALSE
+console_outputs <- TRUE
+# extract_run_id <- 3L # For creating episode file
+# file_location <- "denodo" # For switching to compare to local files for tests
+
+################################################################################ .
 ## Include reporting of last run date of ACADME ----
+################################################################################ .
+
 if (isFALSE(BYOC_MODE)) {
   denodo_connect <- createslf::get_denodo_connection(BYOC_MODE = BYOC_MODE)
 }
+
 dplyr::tbl(
   denodo_connect,
   dbplyr::in_schema("sdl", "sdl_byoc_acadme_load_detail")
 ) %>%
   dplyr::collect() %>%
-  # Optional: Format the date to look clean first
   dplyr::mutate(load_str = format(load_date, "%Y-%m-%d %H:%M:%S")) %>%
   purrr::pwalk(function(data_mart, load_str, ...) {
     logger::log_info("{data_mart} loaded at {load_str}")
@@ -78,88 +97,67 @@ if (isFALSE(BYOC_MODE)) {
   odbc::dbDisconnect(denodo_connect)
 }
 
-## Set up processing stage and years ----
+################################################################################ .
+# Extract Processing ----
+################################################################################ .
 
-run_stage <- "extract"
-
-if (!run_stage %in% c("extract", "episode", "individual")) {
-  cli::cli_abort(
-    "RUN_STAGE must be 'extract', 'episode', or 'individual'."
-  )
-}
-
-# years_to_run <- createslf::years_to_run()
-# For use during development
-years_to_run <- "1920"
-
-# Set up run_id and run_date_time ----
-# run_id <- Sys.getenv("run_id")
-# run_date_time <- Sys.getenv("run_date_time")
-# benchmark_run_id <- Sys.getenv("benchmark_run_id")
-run_date_time <- script_run_time
-
-write_temp_to_disk <- FALSE
-console_outputs <- TRUE
-
-## Extract processing ----
-
-## Build BYOC Output File Paths ----
-# When development is complete change to `types = "byoc_input_files"`
-byoc_output_files <- get_byoc_output_files(
-  years_to_run,
-  types = c(
-    # BOXI
-    "acute",
-    "ae",
-    "gp_ooh",
-    "homelessness",
-    "maternity",
-    "mh",
-    "nrs_deaths",
-    "outpatients",
-
-    # Files
-    "cmh",
-    "dd",
-    "dn",
-    # "hhg",
-    # "sparra",
-
-    # Social Care
-    "at",
-    "ch",
-    "client",
-    "hc",
-    "sds",
-    "sc_all_at",
-    "sc_all_ch",
-    "sc_all_hc",
-    "sc_all_sds",
-    "sc_demog_lookup",
-
-    # IT
-    "chi_deaths",
-    "ltc",
-    "pis",
-
-    # Costs
-    "ch_cost_lookup",
-    "dn_cost_lookup",
-    "hc_cost_lookup",
-    "ooh_cost_lookup",
-
-    # Look-ups
-    "combined_deaths",
-    "gpprac_lookup",
-    "homelessness_completeness",
-    "postcode_lookup"
-    # "demog_c",
-    # "service_c"
-  )
-)
-
-# targets ----
 if (run_stage == "extract") {
+
+  ## Build BYOC Output File Paths ----
+  # When development is complete change to `types = "byoc_input_files"`
+  byoc_output_files <- get_byoc_output_files(
+    years_to_run,
+    types = c(
+      # BOXI
+      "acute",
+      "ae",
+      "gp_ooh",
+      "homelessness",
+      "maternity",
+      "mh",
+      "nrs_deaths",
+      "outpatients",
+
+      # Archive
+      "cmh",
+      "dd",
+      "dn",
+
+      # Social Care
+      "at",
+      "ch",
+      "client",
+      "hc",
+      "sds",
+      "sc_all_at",
+      "sc_all_ch",
+      "sc_all_hc",
+      "sc_all_sds",
+      "sc_demog_lookup",
+
+      # IT
+      "chi_deaths",
+      "ltc",
+      "pis",
+
+      # Costs
+      "ch_cost_lookup",
+      "dn_cost_lookup",
+      "hc_cost_lookup",
+      "ooh_cost_lookup",
+
+      # Look-ups
+      "combined_deaths",
+      "gpprac_lookup",
+      "homelessness_completeness",
+      "postcode_lookup",
+
+      # Tests
+      "tests_extract"
+    )
+  )
+
+  # Run targets ----
   logger::log_info("Targets started.")
 
   tryCatch(
@@ -178,16 +176,31 @@ if (run_stage == "extract") {
 
   logger::log_info("Targets finished.")
 
-  log_tar_message("combining_tests")
-  createslf::combine_tests()
-  log_tar_message("all_complete")
+  # Combine tests if running locally ----
+  if(isFALSE(BYOC_MODE)){
+    log_tar_message("combining_tests")
+    createslf::combine_tests()
+    log_tar_message("all_complete")
+  }
 
 }
 
-# Episode file processing ----
+################################################################################ .
+# Episode Processing ----
+################################################################################ .
 
 if (run_stage == "episode") {
-  logger::log_info("Episode file processing started.")
+
+  ## Build BYOC Output File Paths ----
+  byoc_output_files <- get_byoc_output_files(
+    years_to_run,
+    types = c(
+      "ep",
+      "demog_c",
+      "service_c",
+      "tests_ep"
+    )
+  )
 
   episode_test_results <- purrr::map(years_to_run, function(year) {
     logger::log_info(
@@ -209,7 +222,7 @@ if (run_stage == "episode") {
       year = year,
       type,
       BYOC_MODE = BYOC_MODE,
-      run_id = run_id
+      run_id = extract_run_id
     )
 
     log_ep_message("creating", year)
@@ -218,6 +231,7 @@ if (run_stage == "episode") {
       processed_data_list,
       year = year,
       BYOC_MODE = BYOC_MODE,
+      extract_run_id = extract_run_id,
       run_id = run_id,
       run_date_time = run_date_time,
       write_temp_to_disk = write_temp_to_disk
@@ -250,10 +264,21 @@ if (run_stage == "episode") {
   logger::log_info("Episode file processing finished.")
 }
 
-# Individual file processing ----
+################################################################################ .
+# Individual Processing ----
+################################################################################ .
 
 if (run_stage == "individual") {
   logger::log_info("Individual file processing started.")
+
+  ## Build BYOC Output File Paths ----
+  byoc_output_files <- get_byoc_output_files(
+    years_to_run,
+    types = c(
+      "ind",
+      "tests_indiv"
+    )
+  )
 
   individual_test_results <- purrr::map(
     years_to_run,
