@@ -4,9 +4,22 @@
 #'
 #' @param episode_file Tibble containing episodic data.
 #' @param homelessness_lookup the lookup file for homelessness
+#' @param ltc_data the long term condition lookup
+#' @param slf_deaths_lookup the SLF deaths lookup (ALL)
+#' @param sparra_data the SPARRA dataset
+#' @param sparra_next_fy_data SPARRA dataset for the next FY
+#' @param hhg_data the HHG dataset
+#' @param hhg_next_fy_data HHG dataset for the next FY
+#' @param slf_pc_lookup the SLF postcode lookup
+#' @param slf_gpprac_lookup the SLF gpprac lookup
+#' @param pop_estimates Population estimates file
+#' @param locality_data Locality data file
+#' @param sc_client social care lookup file
+#' @param write_to_disk write the final file to disk
 #' @param write_temp_to_disk write intermediate data for investigation or debug
 #' @param BYOC_MODE BYOC mode
-#' @inheritParams create_episode_file
+#' @param run_id Run Identifier
+#' @param run_date_time Time stamp
 #'
 #' @return The processed individual file
 #' @family individual_file
@@ -14,15 +27,81 @@
 create_individual_file <- function(
   episode_file,
   year,
-  homelessness_lookup = create_homelessness_lookup(year),
+  homelessness_lookup = create_homelessness_lookup(year,
+    homelessness_data = get_sdl_processed_data(year,
+      type = "homelessness",
+      denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+      BYOC_MODE = BYOC_MODE,
+      run_id = run_id
+    )
+  ),
+  ltc_data = get_sdl_processed_data(year,
+    type = "ltc",
+    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+    BYOC_MODE = BYOC_MODE,
+    run_id = run_id
+  ),
+  slf_deaths_lookup = get_sdl_processed_data(year,
+    type = "combined_deaths",
+    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+    BYOC_MODE = BYOC_MODE,
+    run_id = run_id
+  ),
+  sparra_data = get_sparra_data(year,
+    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+    BYOC_MODE = BYOC_MODE
+  ),
+  sparra_next_fy_data = get_sparra_data(
+    year = next_fy(year),
+    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+    BYOC_MODE = BYOC_MODE
+  ),
+  hhg_data = get_hhg_data(year,
+    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+    BYOC_MODE = BYOC_MODE
+  ),
+  hhg_next_fy_data = get_hhg_data(
+    year = next_fy(year),
+    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+    BYOC_MODE = BYOC_MODE
+  ),
+  slf_pc_lookup = get_sdl_processed_data(year,
+    type = "slf_pc_lookup",
+    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+    BYOC_MODE = BYOC_MODE,
+    run_id = run_id
+  ),
+  slf_gpprac_lookup = get_sdl_processed_data(year,
+    type = "slf_gpprac_lookup",
+    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+    BYOC_MODE = BYOC_MODE,
+    run_id = run_id
+  ),
+  pop_estimates = get_datazone_pop_data(
+    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+    BYOC_MODE = BYOC_MODE
+  ),
+  locality_data = get_locality_data(
+    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+    BYOC_MODE = BYOC_MODE
+  ),
+  sc_client = get_sdl_processed_data(year,
+    type = "sc_client_processed",
+    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+    BYOC_MODE = BYOC_MODE,
+    run_id = run_id
+  ),
   write_to_disk = TRUE,
   write_temp_to_disk,
-  BYOC_MODE
+  BYOC_MODE,
+  run_id = run_id,
+  run_date_time = run_date_time
 ) {
   log_ind_substage("Create individual file", "started", year)
 
   individual_file <- episode_file %>%
     dplyr::select(dplyr::any_of(c(
+      "run_id",
       "year",
       "anon_chi",
       "dob",
@@ -69,36 +148,36 @@ create_individual_file <- function(
     remove_blank_chi() %>%
     add_cij_columns() %>%
     add_all_columns(year = year) %>%
-    write_temp_data(year, file_name = "indiv_temp1", write_temp_to_disk)
+    write_temp_data(year, file_name = "indiv_temp1", write_temp_to_disk, BYOC_MODE = BYOC_MODE)
 
   if (!check_year_valid(year, type = c("ch", "hc", "at", "sds"))) {
     individual_file <- individual_file %>%
       aggregate_by_chi(year = year, exclude_sc_var = TRUE) %>%
-      write_temp_data(year, file_name = "indiv_temp2", write_temp_to_disk)
+      write_temp_data(year, file_name = "indiv_temp2", write_temp_to_disk, BYOC_MODE = BYOC_MODE)
   } else {
     individual_file <- individual_file %>%
       aggregate_ch_episodes() %>%
       clean_up_ch(year) %>%
       aggregate_by_chi(year = year, exclude_sc_var = FALSE) %>%
-      write_temp_data(year, file_name = "indiv_temp2", write_temp_to_disk)
+      write_temp_data(year, file_name = "indiv_temp2", write_temp_to_disk, BYOC_MODE = BYOC_MODE)
   }
 
   individual_file <- individual_file %>%
     recode_gender() %>%
     clean_individual_file(year) %>%
-    join_cohort_lookups(year) %>%
-    write_temp_data(year, file_name = "indiv_temp3", write_temp_to_disk) %>%
+    join_cohort_lookups(year, BYOC_MODE = BYOC_MODE) %>%
+    write_temp_data(year, file_name = "indiv_temp3", write_temp_to_disk, BYOC_MODE = BYOC_MODE) %>%
     add_homelessness_flag(year, lookup = homelessness_lookup) %>%
-    match_on_ltcs(year) %>%
-    join_deaths_data(year) %>%
-    join_sparra_hhg(year, BYOC_MODE = BYOC_MODE) %>%
-    write_temp_data(year, file_name = "indiv_temp4", write_temp_to_disk) %>%
-    join_slf_lookup_vars() %>%
+    match_on_ltcs(year, ltc_data) %>%
+    join_deaths_data(year, slf_deaths_lookup = slf_deaths_lookup) %>%
+    join_sparra_hhg(year, sparra_data, sparra_next_fy_data, hhg_data, hhg_next_fy_data, BYOC_MODE = BYOC_MODE) %>%
+    write_temp_data(year, file_name = "indiv_temp4", write_temp_to_disk, BYOC_MODE = BYOC_MODE) %>%
+    join_slf_lookup_vars(slf_pc_lookup, slf_gpprac_lookup) %>%
     dplyr::mutate(year = year) %>%
-    add_hri_variables(chi_variable = "anon_chi") %>%
-    add_keep_population_flag(year) %>%
-    write_temp_data(year, file_name = "indiv_temp5", write_temp_to_disk) %>%
-    join_sc_client(year, file_type = "individual") %>%
+    add_hri_variables(chi_variable = "anon_chi", slf_pc_lookup) %>%
+    add_keep_population_flag(year, pop_estimates, locality_data) %>%
+    write_temp_data(year, file_name = "indiv_temp5", write_temp_to_disk, BYOC_MODE = BYOC_MODE) %>%
+    join_sc_client(year, sc_client = sc_client, file_type = "individual") %>%
     # temporary fix of extra column `fy`
     dplyr::select(-fy)
 
@@ -161,9 +240,10 @@ create_individual_file <- function(
     order_indiv_cols()
 
   if (write_to_disk) {
-    slf_indiv_path <- get_slf_individual_path(year, check_mode = "write")
-
-    write_file(individual_file, slf_indiv_path, group_id = 3356) # sourcedev owner
+    write_file(individual_file, get_slf_individual_path(year, BYOC_MODE, check_mode = "write"),
+      group_id = 3356, # sourcedev owner
+      BYOC_MODE = BYOC_MODE
+    )
   }
 
   return(individual_file)
@@ -898,15 +978,24 @@ clean_up_gender <- function(individual_file) {
 #' @param hbrescode_var hbrescode variable
 #'
 join_slf_lookup_vars <- function(individual_file,
-                                 slf_postcode_lookup = read_file(get_slf_postcode_path()),
-                                 slf_gpprac_lookup = read_file(
-                                   get_slf_gpprac_path(),
-                                   col_select = c("gpprac", "cluster", "hbpraccode")
+                                 slf_pc_lookup = get_sdl_processed_data(year,
+                                   type = "slf_pc_lookup",
+                                   denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+                                   BYOC_MODE = BYOC_MODE,
+                                   run_id = run_id
                                  ),
+                                 slf_gpprac_lookup = get_sdl_processed_data(year,
+                                   type = "slf_gpprac_lookup",
+                                   denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+                                   BYOC_MODE = BYOC_MODE,
+                                   run_id = run_id
+                                 ) %>%
+                                   dplyr::select(c("gpprac", "cluster", "hbpraccode")),
                                  hbrescode_var = "hb2018") {
   individual_file <- individual_file %>%
+    dplyr::select(-dplyr::any_of("lca")) %>%
     dplyr::left_join(
-      slf_postcode_lookup,
+      slf_pc_lookup,
       by = "postcode"
     ) %>%
     dplyr::left_join(
