@@ -237,7 +237,11 @@ create_individual_file <- function(
   # Ordering the individual file columns. If a new variable is added to the individual file or the
   # variable name changed, then the "order_indiv_cols" function should be updated to reflect this.
   individual_file <- individual_file %>%
-    order_indiv_cols()
+    order_indiv_cols() %>%
+    dplyr::mutate(
+      run_id = .env$run_id,
+      run_date_time = .env$run_date_time
+    )
 
   if (write_to_disk) {
     write_file(individual_file, get_slf_individual_path(year, BYOC_MODE, check_mode = "write"),
