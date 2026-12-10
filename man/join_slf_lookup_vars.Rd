@@ -6,20 +6,23 @@
 \usage{
 join_slf_lookup_vars(
   individual_file,
-  slf_postcode_lookup = read_file(get_slf_postcode_path()),
-  slf_gpprac_lookup = read_file(get_slf_gpprac_path(), col_select = c("gpprac",
-    "cluster", "hbpraccode")),
+  slf_pc_lookup = get_sdl_processed_data(year, type = "slf_pc_lookup", denodo_connect =
+    get_denodo_connection(BYOC_MODE = BYOC_MODE), BYOC_MODE = BYOC_MODE, run_id = run_id)
+    \%>\% dplyr::select(-"run_date_time"),
+  slf_gpprac_lookup = get_sdl_processed_data(year, type = "slf_gpprac_lookup",
+    denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE), BYOC_MODE = BYOC_MODE,
+    run_id = run_id) \%>\% dplyr::select(c("run_id", "gpprac", "cluster", "hbpraccode")),
   hbrescode_var = "hb2018"
 )
 }
 \arguments{
 \item{individual_file}{the processed individual file.}
 
-\item{slf_postcode_lookup}{SLF processed postcode lookup}
-
 \item{slf_gpprac_lookup}{SLF processed gpprac lookup}
 
 \item{hbrescode_var}{hbrescode variable}
+
+\item{slf_postcode_lookup}{SLF processed postcode lookup}
 }
 \description{
 Join lookup variables from slf postcode lookup and slf gpprac
