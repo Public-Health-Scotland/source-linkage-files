@@ -7,10 +7,11 @@
 join_slf_lookup_vars(
   individual_file,
   slf_pc_lookup = get_sdl_processed_data(year, type = "slf_pc_lookup", denodo_connect =
-    get_denodo_connection(BYOC_MODE = BYOC_MODE), BYOC_MODE = BYOC_MODE, run_id = run_id),
+    get_denodo_connection(BYOC_MODE = BYOC_MODE), BYOC_MODE = BYOC_MODE, run_id = run_id)
+    \%>\% dplyr::select(-"run_date_time"),
   slf_gpprac_lookup = get_sdl_processed_data(year, type = "slf_gpprac_lookup",
     denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE), BYOC_MODE = BYOC_MODE,
-    run_id = run_id) \%>\% dplyr::select(c("gpprac", "cluster", "hbpraccode")),
+    run_id = run_id) \%>\% dplyr::select(c("run_id", "gpprac", "cluster", "hbpraccode")),
   hbrescode_var = "hb2018"
 )
 }
