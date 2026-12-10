@@ -983,24 +983,27 @@ join_slf_lookup_vars <- function(individual_file,
                                    denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
                                    BYOC_MODE = BYOC_MODE,
                                    run_id = run_id
-                                 ),
+                                 ) %>%
+                                   dplyr::select(-"run_date_time"),
                                  slf_gpprac_lookup = get_sdl_processed_data(year,
                                    type = "slf_gpprac_lookup",
                                    denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
                                    BYOC_MODE = BYOC_MODE,
                                    run_id = run_id
                                  ) %>%
-                                   dplyr::select(c("gpprac", "cluster", "hbpraccode")),
+                                   dplyr::select(c("run_id", "gpprac", "cluster", "hbpraccode")),
                                  hbrescode_var = "hb2018") {
   individual_file <- individual_file %>%
     dplyr::select(-dplyr::any_of("lca")) %>%
     dplyr::left_join(
-      slf_pc_lookup,
-      by = "postcode"
+      slf_pc_lookup %>%
+        dplyr::select(-"run_date_time"),
+      by = c("run_id", "postcode")
     ) %>%
     dplyr::left_join(
-      slf_gpprac_lookup,
-      by = "gpprac"
+      slf_gpprac_lookup %>%
+        dplyr::select(c("run_id", "gpprac", "cluster", "hbpraccode")),
+      by = c("run_id", "gpprac")
     ) %>%
     dplyr::rename(hbrescode = dplyr::all_of(hbrescode_var))
 

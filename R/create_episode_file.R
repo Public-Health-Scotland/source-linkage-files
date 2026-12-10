@@ -745,7 +745,7 @@ join_sc_client <- function(data,
     data_file <- data %>%
       dplyr::left_join(
         sc_client,
-        by = c("anon_chi", "run_id"),
+        by = c("anon_chi", "run_id", "year"),
         relationship = "one-to-one"
       )
   }
