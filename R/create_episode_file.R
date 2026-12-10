@@ -37,68 +37,67 @@ create_episode_file <- function(
   homelessness_lookup = create_homelessness_lookup(year,
     homelessness_data = get_sdl_processed_data(year,
       type = "homelessness",
-      denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+      denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
       BYOC_MODE = BYOC_MODE,
       run_id = run_id
     )
   ),
   dd_data = get_sdl_processed_data(year,
     type = "dd",
-    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+    denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
     BYOC_MODE = BYOC_MODE,
     run_id = run_id
   ),
   nsu_cohort = get_nsu_data(
     year = year,
-    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+    denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
     BYOC_MODE = BYOC_MODE
   ),
   sc_client = get_sdl_processed_data(year,
     type = "sc_client_processed",
-    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+    denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
     BYOC_MODE = BYOC_MODE,
     run_id = run_id
-  ) %>%
-    dplyr::mutate(year = year),
+  ),
   ltc_data = get_sdl_processed_data(year,
     type = "ltc",
-    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+    denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
     BYOC_MODE = BYOC_MODE,
     run_id = run_id
   ),
   sparra_data = get_sparra_data(year,
-    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+    denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
     BYOC_MODE = BYOC_MODE
   ),
   sparra_next_fy_data = get_sparra_data(
     year = next_fy(year),
-    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+    denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
     BYOC_MODE = BYOC_MODE
   ),
   hhg_data = get_hhg_data(year,
-    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+    denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
     BYOC_MODE = BYOC_MODE
   ),
   hhg_next_fy_data = get_hhg_data(
     year = next_fy(year),
-    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+    denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
     BYOC_MODE = BYOC_MODE
   ),
   slf_pc_lookup = get_sdl_processed_data(year,
     type = "slf_pc_lookup",
-    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+    denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
     BYOC_MODE = BYOC_MODE,
     run_id = run_id
   ),
   slf_gpprac_lookup = get_sdl_processed_data(year,
     type = "slf_gpprac_lookup",
-    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+    denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
     BYOC_MODE = BYOC_MODE,
     run_id = run_id
   ),
   slf_deaths_lookup = get_sdl_processed_data(year,
     type = "combined_deaths",
-    denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
+    denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
     BYOC_MODE = BYOC_MODE,
     run_id = run_id
   ),
@@ -113,12 +112,6 @@ create_episode_file <- function(
   processed_data_list <- purrr::discard(processed_data_list, ~ is.null(.x) | identical(.x, tibble::tibble()))
 
   episode_file <- dplyr::bind_rows(processed_data_list) %>%
-    dplyr::mutate(
-      dplyr::across(
-        where(~ inherits(.x, "integer64")),
-        as.double
-      )
-    ) %>%
     write_temp_data(year, file_name = "ep_temp1", write_temp_to_disk, BYOC_MODE = BYOC_MODE) %>%
     add_homelessness_flag(year, lookup = homelessness_lookup) %>%
     add_homelessness_date_flags(year, lookup = homelessness_lookup) %>%
@@ -359,9 +352,11 @@ create_episode_file <- function(
   # Ordering the episode file columns. If a new variable is added to the episode file or the
   # variable name changed, then the "order_ep_cols" function should be updated to reflect this.
   episode_file <- episode_file %>%
-    # TEMP CODE - currently no PIS data - declare the variables
-    dplyr::mutate(no_paid_items = NA) %>%
-    order_ep_cols()
+    order_ep_cols() %>%
+    dplyr::mutate(
+      run_id = .env$run_id,
+      run_date_time = .env$run_date_time
+    )
 
   if (write_to_disk) {
     write_file(episode_file, get_slf_episode_path(year, BYOC_MODE, check_mode = "write"),

@@ -14,7 +14,7 @@ get_demographic_cohorts_path <- function(year, BYOC_MODE, ...) {
   if (isTRUE(BYOC_MODE)) {
     demographic_cohorts_path <- file.path(
       denodo_output_path(),
-      stringr::str_glue("anon-demographic_cohorts_{year}.parquet")
+      stringr::str_glue("anon-demographic_cohorts_20{year}.parquet")
     )
   } else {
     demographic_cohorts_path <- get_file_path(
@@ -44,7 +44,7 @@ get_service_use_cohorts_path <- function(year, BYOC_MODE, ...) {
   if (isTRUE(BYOC_MODE)) {
     service_use_cohorts_path <- file.path(
       denodo_output_path(),
-      stringr::str_glue("anon-service_use_cohorts_{year}.parquet")
+      stringr::str_glue("anon-service_use_cohorts_20{year}.parquet")
     )
   } else {
     service_use_cohorts_path <- get_file_path(

@@ -7,8 +7,9 @@
 get_sdl_processed_data(
   year,
   type,
-  denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
-  BYOC_MODE = BYOC_MODE
+  BYOC_MODE,
+  run_id = NULL,
+  denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE)
 )
 }
 \arguments{
