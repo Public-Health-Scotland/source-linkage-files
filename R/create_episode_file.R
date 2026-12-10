@@ -690,12 +690,14 @@ join_cohort_lookups <- function(
 #' @param year financial year.
 #' @param sc_client SC client lookup
 #' @param file_type episode or individual file
+#'
+#' @export
 join_sc_client <- function(data,
                            year,
                            sc_client = get_sdl_processed_data(year,
                              type = "sc_client_processed",
-                             BYOC_MODE = BYOC_MODE,
-                             run_id = run_id
+                             BYOC_MODE,
+                             run_id
                            ),
                            file_type = c("episode", "individual")) {
   if (!check_year_valid(year, type = "client")) {
