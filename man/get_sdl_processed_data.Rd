@@ -7,9 +7,8 @@
 get_sdl_processed_data(
   year,
   type,
-  BYOC_MODE,
-  run_id = NULL,
-  denodo_connect = get_denodo_connection(BYOC_MODE = FALSE)
+  denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+  BYOC_MODE = BYOC_MODE
 )
 }
 \arguments{
@@ -17,11 +16,11 @@ get_sdl_processed_data(
 
 \item{type}{Name of dataset (e.g. "acute").}
 
+\item{denodo_connect}{A Denodo connection object.}
+
 \item{BYOC_MODE}{Logical. TRUE or FALSE.}
 
 \item{run_id}{run_id from BYOC control sheet}
-
-\item{denodo_connect}{A Denodo connection object.}
 }
 \value{
 data
@@ -40,6 +39,7 @@ Other file path functions:
 \code{\link[=get_homelessness_completeness_path]{get_homelessness_completeness_path()}},
 \code{\link[=get_ltcs_path]{get_ltcs_path()}},
 \code{\link[=get_nsu_path]{get_nsu_path()}},
+\code{\link[=get_practice_details_path]{get_practice_details_path()}},
 \code{\link[=get_processed_data_list]{get_processed_data_list()}},
 \code{\link[=get_readcode_lookup_path]{get_readcode_lookup_path()}},
 \code{\link[=get_sdl_names]{get_sdl_names()}},
