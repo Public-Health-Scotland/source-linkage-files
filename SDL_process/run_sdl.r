@@ -220,12 +220,13 @@ episode_file <- read_file(get_slf_episode_path(year, BYOC_MODE))
 
 # Start processing individual file
 log_ind_message("creating", year)
-individual_file <- create_individual_file(episode_file = episode_file,
-                                          year = year,
-                                          BYOC_MODE = BYOC_MODE,
-                                          run_id = run_id,
-                                          run_date_time = run_date_time,
-                                          write_temp_to_disk = write_temp_to_disk)
+individual_file <- create_individual_file(
+  episode_file = episode_file,
+  year = year,
+  BYOC_MODE = BYOC_MODE,
+  run_id = run_id,
+  run_date_time = run_date_time,
+  write_temp_to_disk = write_temp_to_disk
+)
 
 log_ind_message("complete", year)
-
