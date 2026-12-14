@@ -13,38 +13,39 @@
 #'
 #' @export
 process_tests_manual <- function(
-    types = c(
-      "ltc",
-      "postcode_lookup",
-      "gpprac_lookup",
-      "client",
-      "acute",
-      "ae",
-      "cmh",
-      "chi_deaths",
-      "nrs_deaths",
-      "dd",
-      "dn",
-      "gp_ooh",
-      "homelessness",
-      "maternity",
-      "mh",
-      "outpatients",
-      "pis",
-      "at",
-      "ch",
-      "hc",
-      "sc_demog_lookup",
-      "sds"),
-    years = years_to_run(),
-    data_location = "hscdiip",
-    data_run_id = NULL,
-    comparison_location = "hscdiip",
-    comparison_run_id = NULL,
-    comparison_type = "episode"){
-
-  for (type in types){
-    if(type %in% c("postcode_lookup", "gpprac_lookup", "sc_demog_lookup", "chi_deaths")){
+  types = c(
+    "ltc",
+    "postcode_lookup",
+    "gpprac_lookup",
+    "client",
+    "acute",
+    "ae",
+    "cmh",
+    "chi_deaths",
+    "nrs_deaths",
+    "dd",
+    "dn",
+    "gp_ooh",
+    "homelessness",
+    "maternity",
+    "mh",
+    "outpatients",
+    "pis",
+    "at",
+    "ch",
+    "hc",
+    "sc_demog_lookup",
+    "sds"
+  ),
+  years = years_to_run(),
+  data_location = "hscdiip",
+  data_run_id = NULL,
+  comparison_location = "hscdiip",
+  comparison_run_id = NULL,
+  comparison_type = "episode"
+) {
+  for (type in types) {
+    if (type %in% c("postcode_lookup", "gpprac_lookup", "sc_demog_lookup", "chi_deaths")) {
       get_sdl_processed_data(
         type = type,
         BYOC_MODE = ifelse(data_location == "denodo", TRUE, FALSE),
@@ -56,10 +57,10 @@ process_tests_manual <- function(
           BYOC_MODE = FALSE,
           file_location = comparison_location,
           benchmark_comparison_type = comparison_type,
-          benchmark_run_id = comparison_run_id)
-
+          benchmark_run_id = comparison_run_id
+        )
     } else {
-      for (year in years){
+      for (year in years) {
         get_sdl_processed_data(
           type = type,
           BYOC_MODE = ifelse(data_location == "denodo", TRUE, FALSE),
@@ -72,7 +73,8 @@ process_tests_manual <- function(
             BYOC_MODE = FALSE,
             file_location = comparison_location,
             benchmark_comparison_type = comparison_type,
-            benchmark_run_id = comparison_run_id)
+            benchmark_run_id = comparison_run_id
+          )
       }
     }
   }
