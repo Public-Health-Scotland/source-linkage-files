@@ -7,7 +7,7 @@
 format_stacked_tests(
   test_type = c("extract", "ep", "ind"),
   test_location = c("denodo", "hscdiip"),
-  denodo_connect = get_denodo_connection(),
+  denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
   run_id = NA
 )
 }
