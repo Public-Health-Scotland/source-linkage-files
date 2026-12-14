@@ -3,12 +3,13 @@
 ################################################################################ .
 
 ################################################################################ .
-# Setup ----
+# General Setup ----
 ################################################################################ .
 
 logger::log_info("Run SDL starts.")
 
 library(createslf)
+
 library(DBI)
 library(arrow)
 library(data.table)
@@ -63,7 +64,11 @@ store_path <- dplyr::if_else(
   "/conf/sourcedev/Source_Linkage_File_Updates/_targets"
 )
 
-## Set variables using Control Sheets in BYOC mode ----
+################################################################################ .
+# Set variables ----
+################################################################################ .
+
+## Set variables using Control Sheets (BYOC_MODE) ----
 if (BYOC_MODE) {
 
   # Data Control Sheet
@@ -78,11 +83,11 @@ if (BYOC_MODE) {
     date_of_request = lubridate::dmy(01122026),
     phs_run_id = "control_sheet_test",
     reporting_period = "Dec2026",
+    sc_end_qtr = "2026Q1",
     snapshot_ids = "1920byoc",
     run_description = "Testing control sheet implementation.",
     logger_level = NA,
-    benchmark_run_id = 3,
-    test_type = "data-episode"
+    benchmark_run_id = 3
   )
 
   # Set up for extract processing
@@ -133,18 +138,15 @@ if (BYOC_MODE) {
           3, 4))
       fys <- paste0(14:end_year, 15:(end_year + 1))
     } else {
-      fys <- convert_year_to_fyyear(fys)
+      fys <- createslf::convert_year_to_fyyear(fys)
     }
 
     # Set environment variables
     Sys.setenv(
       fys = paste(fys, collapse = ","),
       benchmark_run_id = createslf::convert_run_id(
-        data_control_sheet$benchmark_run_id, "phs_run_id", BYOC_MODE
-      ),
-      benchmark_comparison_type = strsplit(
-        gsub("data", "extract", data_control_sheet$test_type), "-", fixed = TRUE
-      )[[1]][2]
+        data_control_sheet$benchmark_run_id, "phs_run_id", BYOC_MODE),
+      sc_end_qtr = data_control_sheet$sc_end_qtr
     )
 
   # Set up for episode/individual processing
@@ -166,8 +168,7 @@ if (BYOC_MODE) {
       linkage_description = "Create episode file for December update.",
       logger_level = NA,
       publish_flag = NA,
-      benchmark_run_id = 3,
-      test_type = "data-episode"
+      benchmark_run_id = 3
     )
 
     # Set run stage
@@ -186,12 +187,9 @@ if (BYOC_MODE) {
     )
   }
 
-# Get environment variables if running locally
+## Set variables using System Environment (local) ----
 } else {
   run_stage <- Sys.getenv("run_stage")
-  reporting_period <- Sys.getenv("reporting_period")
-  fys <- Sys.getenv("fys")
-  extract_run_id <- Sys.getenv("extract_run_id")
 }
 
 ################################################################################ .
@@ -207,7 +205,6 @@ dplyr::tbl(
   dbplyr::in_schema("sdl", "sdl_byoc_acadme_load_detail")
 ) %>%
   dplyr::collect() %>%
-  # Optional: Format the date to look clean first
   dplyr::mutate(load_str = format(load_date, "%Y-%m-%d %H:%M:%S")) %>%
   purrr::pwalk(function(data_mart, load_str, ...) {
     logger::log_info("{data_mart} loaded at {load_str}")
@@ -221,6 +218,7 @@ if (isFALSE(BYOC_MODE)) {
 ################################################################################ .
 
 if (run_stage == "extract") {
+
   ## Set up years to run ----
   years <- createslf::years_to_run()
 
@@ -243,8 +241,6 @@ if (run_stage == "extract") {
       "cmh",
       "dd",
       "dn",
-      # "hhg",
-      # "sparra",
 
       # Social Care
       "at",
@@ -274,12 +270,10 @@ if (run_stage == "extract") {
       "gpprac_lookup",
       "homelessness_completeness",
       "postcode_lookup"
-      # "demog_c",
-      # "service_c"
     )
   )
 
-  # targets ----
+  # Run targets ----
   logger::log_info("Targets started.")
 
   tryCatch(
@@ -294,21 +288,178 @@ if (run_stage == "extract") {
     }
   )
   logger::log_info("Targets finished.")
+
+  if(isFALSE(BYOC_MODE)){
+    log_tar_message("combining_tests")
+    createslf::combine_tests()
+    log_tar_message("all_complete")
+  }
+
 }
 
 ################################################################################ .
 # Episode Processing ----
 ################################################################################ .
+
 if (run_stage == "episode") {
-  # years must be determined using the years present in the extracts
+
+  years_to_run <- x # TODO: Decide how to set years for episode processing
+
+  ## Build BYOC Output File Paths ----
+  byoc_output_files <- get_byoc_output_files(
+    years_to_run,
+    types = c(
+      "ep",
+      "demog_c",
+      "service_c",
+      "tests_ep"
+    )
+  )
+
+  episode_test_results <- purrr::map(years_to_run, function(year) {
+    logger::log_info(
+      "Episode file processing started for {year}."
+    )
+
+    if (isFALSE(BYOC_MODE)) {
+      write_console_output(
+        console_outputs = console_outputs,
+        file_type = "episode",
+        year = year
+      )
+    }
+
+    ## Read processed data and create episode file
+    log_ep_message("read_data", year)
+
+    processed_data_list <- get_processed_data_list(
+      year = year,
+      type,
+      BYOC_MODE = BYOC_MODE,
+      run_id = run_id
+    )
+
+    log_ep_message("creating", year)
+
+    episode_file <- create_episode_file(
+      processed_data_list,
+      year = year,
+      BYOC_MODE = BYOC_MODE,
+      run_id = run_id,
+      run_date_time = run_date_time,
+      write_temp_to_disk = write_temp_to_disk
+    )
+
+    episode_tests <- process_tests_episode_file(
+      data = episode_file,
+      year = year,
+      BYOC_MODE = BYOC_MODE,
+      denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+      file_location = "denodo",
+      benchmark_run_id = benchmark_run_id,
+      run_id = run_id,
+      run_date_time = run_date_time
+    )
+
+    logger::log_info(
+      "Episode file processing completed for {year}."
+    )
+
+    return(episode_tests)
+  })
+
+  episode_tests_stacked <-
+    write_stacked_episode_test_results(
+      test_results = episode_test_results,
+      BYOC_MODE = BYOC_MODE
+    )
+
+  logger::log_info("Episode file processing finished.")
 }
 
 ################################################################################ .
 # Individual Processing ----
 ################################################################################ .
 if (run_stage == "individual") {
-  # years must be determined using the years present in the episode file
-}
 
+  years_to_run <- x # TODO: Decide how to set years for episode processing
+
+  ## Build BYOC Output File Paths ----
+  byoc_output_files <- get_byoc_output_files(
+    years_to_run,
+    types = c(
+      "ind",
+      "tests_indiv"
+    )
+  )
+
+  logger::log_info("Individual file processing started.")
+
+  individual_test_results <- purrr::map(
+    years_to_run,
+    function(year) {
+      logger::log_info(
+        "Individual file processing started for {year}."
+      )
+
+      if (isFALSE(BYOC_MODE)) {
+        write_console_output(
+          console_outputs = console_outputs,
+          file_type = "individual",
+          year = year
+        )
+      }
+
+      # Read file from denodo
+      if (isTRUE(BYOC_MODE)) {
+        episode_file <- suppressMessages(read_slf_table(
+          years = year,
+          file_version = "episode",
+          denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+          run_id = run_id,
+          BYOC_MODE = BYOC_MODE
+        ))
+
+        # Read file from hscdiip
+      } else {
+        episode_file <- arrow::read_parquet(get_slf_episode_path(year = year))
+      }
+
+      log_ind_message("creating", year)
+
+      individual_file <- create_individual_file(
+        episode_file,
+        year = year,
+        write_temp_to_disk = write_temp_to_disk,
+        BYOC_MODE = BYOC_MODE
+      )
+
+      individual_tests <- process_tests_individual_file(
+        data = individual_file,
+        year = year,
+        BYOC_MODE = BYOC_MODE,
+        denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+        file_location = "denodo",
+        benchmark_run_id = benchmark_run_id,
+        run_id = run_id,
+        run_date_time = run_date_time
+      )
+
+      logger::log_info(
+        "Individual file processing completed for {year}."
+      )
+
+      return(individual_tests)
+    }
+  )
+
+  individual_tests_stacked <-
+    write_stacked_individual_test_results(
+      test_results = individual_test_results,
+      BYOC_MODE = BYOC_MODE
+    )
+
+  logger::log_info("Individual file processing finished.")
+}
 
 logger::log_info("Run SDL ended.")

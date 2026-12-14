@@ -34,10 +34,15 @@ if (isTRUE(BYOC_MODE)) {
 } else {
   run_id <- 0
   run_date_time <- format(Sys.time())
+  write_to_local <- Sys.getenv("write_to_disk")
+  if (tolower(write_to_local) %in% c("true", "t")) {
+    write_to_local <- TRUE
+  } else {
+    write_to_local <- FALSE
+  }
 }
 
 benchmark_run_id <- Sys.getenv("benchmark_run_id")
-benchmark_comparison_type <- Sys.getenv("benchmark_comparison_type")
 
 # Define years
 years_to_run <- createslf::years_to_run()
@@ -83,7 +88,7 @@ tar_option_set(
 ################################################################################ .
 
 list(
-  tar_rds(write_to_disk, TRUE),
+  tar_rds(write_to_disk, ifelse(BYOC_MODE, TRUE, write_to_local)),
 
   # ============================================================================.
   ## Stage 2.1 - Look-ups ----
