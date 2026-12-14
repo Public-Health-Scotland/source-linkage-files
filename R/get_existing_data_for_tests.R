@@ -133,33 +133,20 @@ get_existing_data_for_tests <- function(
 
     # 3. Read previous extract ---------------------------------------------------
   } else if (file_version == "extract") {
-    # Read extract from denodo
-    if (file_location == "denodo") {
-      slf_data <- get_previous_extract(
-        type = type,
-        year = year,
-        run_id = benchmark_run_id,
-        denodo_connect = denodo_connect,
-        BYOC_MODE = BYOC_MODE
-      )
-
-      # Read extract from hscdiip
+    if (year == "all"){
+      fy <- NULL
     } else {
-      filepath <- dplyr::case_when(
-        type == "chi_deaths" ~ get_slf_chi_deaths_path(update = previous_update(), BYOC_MODE = BYOC_MODE),
-        type == "gpprac_lookup" ~ get_slf_gpprac_path(update = previous_update(), BYOC_MODE = BYOC_MODE),
-        type == "postcode_lookup" ~ get_slf_postcode_path(update = previous_update(), BYOC_MODE = BYOC_MODE),
-        type == "at" ~ get_sc_at_episodes_path(update = previous_update()), # BYOC_MODE = BYOC_MODE),
-        type == "ch" ~ get_sc_ch_episodes_path(update = previous_update()), # BYOC_MODE = BYOC_MODE),
-        type == "hc" ~ get_sc_hc_episodes_path(update = previous_update()), # BYOC_MODE = BYOC_MODE),
-        type == "sds" ~ get_sc_sds_episodes_path(update = previous_update()), # BYOC_MODE = BYOC_MODE),
-        type == "sc_demog_lookup" ~ get_sc_demog_lookup_path(update = previous_update()), # BYOC_MODE = BYOC_MODE),
-        type == "ltc" ~ get_ltcs_path(year, update = previous_update(), BYOC_MODE = BYOC_MODE),
-        type == "client" ~ get_sc_client_lookup_path(year, update = previous_update(), BYOC_MODE = BYOC_MODE),
-        TRUE ~ NA_character_
-      )
-      slf_data <- read_file(filepath)
+      fy <- year
     }
+    slf_data <- get_sdl_processed_data(
+      type = type,
+      BYOC_MODE = ifelse(file_location == "denodo", TRUE, FALSE),
+      update = previous_update(),
+      year = fy,
+      run_id = benchmark_run_id,
+      denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE)
+    )
   }
+
   return(slf_data)
 }

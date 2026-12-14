@@ -68,13 +68,16 @@ store_path <- dplyr::if_else(
 # Set variables ----
 ################################################################################ .
 
-run_stage <- "extract" # extract, episode, individual
-years_to_run <- "1920"
-run_date_time <- script_run_time
+run_id <- Sys.getenv("run_id")
+run_date_time <- Sys.getenv("run_date_time")
+denodo_dsn <- Sys.getenv("denodo_dsn")
+
+run_stage <- "extract" # control sheet
+years_to_run <- "1920" # control sheet
+extract_run_id <- 3L # control sheet
+
 write_temp_to_disk <- FALSE
 console_outputs <- TRUE
-# extract_run_id <- 3L # For creating episode file
-# file_location <- "denodo" # For switching to compare to local files for tests
 
 ################################################################################ .
 ## Include reporting of last run date of ACADME ----

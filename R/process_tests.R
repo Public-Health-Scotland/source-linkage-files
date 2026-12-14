@@ -115,7 +115,7 @@ process_tests <- function(data,
   log_slf_event(stage = "test", status = "start", type = type, year = year)
 
   data <- data %>%
-    dplyr::select(-"run_id", -"run_date_time")
+    dplyr::select(-dplyr::any_of(c("run_id","run_date_time")))
 
   # Deal with years where we have no data (archived extracts)
   if (type %in% c("cmh", "dn")) {
@@ -132,7 +132,8 @@ process_tests <- function(data,
   }
 
   # Cost uplift
-  if (type %in% c("acute", "ae", "maternity", "mh", "outpatients")) {
+  if (type %in% c("acute", "ae", "maternity", "mh", "outpatients") &
+      benchmark_comparison_type != "extract") {
     data <- apply_cost_uplift(data)
   }
 
@@ -225,7 +226,8 @@ process_tests <- function(data,
     denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
     BYOC_MODE = BYOC_MODE
   ) %>%
-    rename_hscp()
+    rename_hscp() %>%
+    dplyr::select(-any_of(c("run_id", "run_date_time")))
 
   # Produce comparison
   comparison <- produce_test_comparison(

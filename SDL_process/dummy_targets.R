@@ -35,9 +35,21 @@ BYOC_MODE <- dplyr::case_when(
 
 if (isTRUE(BYOC_MODE)) {
   logger::log_info("targets file location on Denodo")
+  benchmark_run_id <- 3 # Set in control data sheet
+  benchmark_comparison_type <- "extract" # Always extract in BYOC_MODE
+  benchmark_comparison_location <- "denodo" # Always denodo in BYOC_MODE
+  write_to_disk <- TRUE
 } else {
   logger::log_info("targets file location is local")
+  # Set the following in source_run_sdl.R
+  benchmark_run_id <- Sys.getenv("benchmark_run_id")
+  benchmark_comparison_type <- Sys.getenv("benchmark_comparison_type") # episode or extract
+  benchmark_comparison_location <- Sys.getenv("benchmark_comparison_location") # denodo or hscdiip
+  write_to_disk <- Sys.getenv("write_to_disk")
 }
+
+# Define years and test type
+years_to_run <- "1920"
 
 ## Set up targets ----
 
@@ -75,11 +87,6 @@ tar_option_set(
   controller = controller
 )
 
-# Define years and test type
-years_to_run <- "1920"
-benchmark_run_id <- 3
-benchmark_comparison_type <- "episode"
-
 ################################################################################ .
 # Stage 2 - Run Targets ----
 ################################################################################ .
@@ -89,7 +96,7 @@ benchmark_comparison_type <- "episode"
 # ============================================================================.
 
 non_year_targets <- list(
-  tar_rds(write_to_disk, TRUE),
+  tar_rds(write_to_disk, write_to_disk),
 
   ### Care Home Name Lookup ----------------------------------------------------
   # (Demographics, Care Home)
@@ -337,6 +344,7 @@ non_year_targets <- list(
       data = source_pc_lookup,
       BYOC_MODE = BYOC_MODE,
       denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+      file_location = benchmark_comparison_location,
       benchmark_comparison_type = benchmark_comparison_type,
       benchmark_run_id = benchmark_run_id,
       run_id = run_id,
@@ -400,6 +408,7 @@ non_year_targets <- list(
       data = source_gp_lookup,
       BYOC_MODE = BYOC_MODE,
       denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+      file_location = benchmark_comparison_location,
       benchmark_comparison_type = benchmark_comparison_type,
       benchmark_run_id = benchmark_run_id,
       run_id = run_id,
@@ -440,6 +449,7 @@ non_year_targets <- list(
       data = it_chi_deaths_data,
       BYOC_MODE = BYOC_MODE,
       denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+      file_location = benchmark_comparison_location,
       benchmark_comparison_type = benchmark_comparison_type,
       benchmark_run_id = benchmark_run_id,
       run_id = run_id,
@@ -577,6 +587,7 @@ non_year_targets <- list(
       data = sc_demog_lookup,
       BYOC_MODE = BYOC_MODE,
       denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+      file_location = benchmark_comparison_location,
       benchmark_comparison_type = benchmark_comparison_type,
       benchmark_run_id = benchmark_run_id,
       run_id = run_id,
@@ -711,6 +722,7 @@ year_targets <- tar_map(
       data = source_ae_extract,
       BYOC_MODE = BYOC_MODE,
       denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+      file_location = benchmark_comparison_location,
       benchmark_comparison_type = benchmark_comparison_type,
       benchmark_run_id = benchmark_run_id,
       run_id = run_id,
@@ -765,6 +777,7 @@ year_targets <- tar_map(
       data = source_acute_extract,
       BYOC_MODE = BYOC_MODE,
       denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+      file_location = benchmark_comparison_location,
       benchmark_comparison_type = benchmark_comparison_type,
       benchmark_run_id = benchmark_run_id,
       run_id = run_id,
@@ -807,6 +820,7 @@ year_targets <- tar_map(
       data = source_cmh_extract,
       BYOC_MODE = BYOC_MODE,
       denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+      file_location = benchmark_comparison_location,
       benchmark_comparison_type = benchmark_comparison_type,
       benchmark_run_id = benchmark_run_id,
       run_id = run_id,
@@ -848,6 +862,7 @@ year_targets <- tar_map(
       data = source_dd_extract,
       BYOC_MODE = BYOC_MODE,
       denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+      file_location = benchmark_comparison_location,
       benchmark_comparison_type = benchmark_comparison_type,
       benchmark_run_id = benchmark_run_id,
       run_id = run_id,
@@ -891,6 +906,7 @@ year_targets <- tar_map(
       data = source_dn_extract,
       BYOC_MODE = BYOC_MODE,
       denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+      file_location = benchmark_comparison_location,
       benchmark_comparison_type = benchmark_comparison_type,
       benchmark_run_id = benchmark_run_id,
       run_id = run_id,
@@ -973,6 +989,7 @@ year_targets <- tar_map(
       data = source_ooh_extract,
       BYOC_MODE = BYOC_MODE,
       denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+      file_location = benchmark_comparison_location,
       benchmark_comparison_type = benchmark_comparison_type,
       benchmark_run_id = benchmark_run_id,
       run_id = run_id,
@@ -1017,6 +1034,7 @@ year_targets <- tar_map(
       data = source_homelessness_extract,
       BYOC_MODE = BYOC_MODE,
       denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+      file_location = benchmark_comparison_location,
       benchmark_comparison_type = benchmark_comparison_type,
       benchmark_run_id = benchmark_run_id,
       run_id = run_id,
@@ -1059,6 +1077,7 @@ year_targets <- tar_map(
       year = year,
       BYOC_MODE = BYOC_MODE,
       denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+      file_location = benchmark_comparison_location,
       benchmark_comparison_type = benchmark_comparison_type,
       benchmark_run_id = benchmark_run_id,
       run_id = run_id,
@@ -1101,6 +1120,7 @@ year_targets <- tar_map(
       data = source_maternity_extract,
       BYOC_MODE = BYOC_MODE,
       denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+      file_location = benchmark_comparison_location,
       benchmark_comparison_type = benchmark_comparison_type,
       benchmark_run_id = benchmark_run_id,
       run_id = run_id,
@@ -1143,6 +1163,7 @@ year_targets <- tar_map(
       data = source_mental_health_extract,
       BYOC_MODE = BYOC_MODE,
       denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+      file_location = benchmark_comparison_location,
       benchmark_comparison_type = benchmark_comparison_type,
       benchmark_run_id = benchmark_run_id,
       run_id = run_id,
@@ -1171,6 +1192,7 @@ year_targets <- tar_map(
       data = source_nrs_deaths_extract,
       BYOC_MODE = BYOC_MODE,
       denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+      file_location = benchmark_comparison_location,
       benchmark_comparison_type = benchmark_comparison_type,
       benchmark_run_id = benchmark_run_id,
       run_id = run_id,
@@ -1213,6 +1235,7 @@ year_targets <- tar_map(
       data = source_outpatients_extract,
       BYOC_MODE = BYOC_MODE,
       denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+      file_location = benchmark_comparison_location,
       benchmark_comparison_type = benchmark_comparison_type,
       benchmark_run_id = benchmark_run_id,
       run_id = run_id,
@@ -1255,6 +1278,7 @@ year_targets <- tar_map(
       data = source_prescribing_extract,
       BYOC_MODE = BYOC_MODE,
       denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+      file_location = benchmark_comparison_location,
       benchmark_comparison_type = benchmark_comparison_type,
       benchmark_run_id = benchmark_run_id,
       run_id = run_id,
@@ -1284,6 +1308,7 @@ year_targets <- tar_map(
       data = source_sc_alarms_tele,
       BYOC_MODE = BYOC_MODE,
       denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+      file_location = benchmark_comparison_location,
       benchmark_comparison_type = benchmark_comparison_type,
       benchmark_run_id = benchmark_run_id,
       run_id = run_id,
@@ -1314,6 +1339,7 @@ year_targets <- tar_map(
       data = source_sc_care_home,
       BYOC_MODE = BYOC_MODE,
       denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+      file_location = benchmark_comparison_location,
       benchmark_comparison_type = benchmark_comparison_type,
       benchmark_run_id = benchmark_run_id,
       run_id = run_id,
@@ -1358,6 +1384,7 @@ year_targets <- tar_map(
       year = year,
       BYOC_MODE = BYOC_MODE,
       denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+      file_location = benchmark_comparison_location,
       benchmark_comparison_type = benchmark_comparison_type,
       benchmark_run_id = benchmark_run_id,
       run_id = run_id,
@@ -1387,6 +1414,7 @@ year_targets <- tar_map(
       data = source_sc_home_care,
       BYOC_MODE = BYOC_MODE,
       denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+      file_location = benchmark_comparison_location,
       benchmark_comparison_type = benchmark_comparison_type,
       benchmark_run_id = benchmark_run_id,
       run_id = run_id,
@@ -1416,6 +1444,7 @@ year_targets <- tar_map(
       data = source_sc_sds,
       BYOC_MODE = BYOC_MODE,
       denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+      file_location = benchmark_comparison_location,
       benchmark_comparison_type = benchmark_comparison_type,
       benchmark_run_id = benchmark_run_id,
       run_id = run_id,
