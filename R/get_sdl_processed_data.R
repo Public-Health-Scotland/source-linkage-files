@@ -63,12 +63,12 @@ get_sdl_processed_data <- function(
 
     if (!is.null(year)) {
       # Filter year if not all
-      previous_extract <- previous_extract %>%
+      data <- data %>%
         dplyr::filter(.data$year == year)
     }
 
     # Collect
-    previous_extract <- previous_extract %>%
+    data <- data %>%
       dplyr::collect()
   }
 

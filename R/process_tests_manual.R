@@ -49,7 +49,8 @@ process_tests_manual <- function(
         type = type,
         BYOC_MODE = ifelse(data_location == "denodo", TRUE, FALSE),
         year = NULL,
-        run_id = data_run_id
+        run_id = data_run_id,
+        denodo_connect = get_denodo_connection(BYOC_MODE = FALSE)
       ) %>%
         process_tests(
           BYOC_MODE = FALSE,
@@ -63,7 +64,8 @@ process_tests_manual <- function(
           type = type,
           BYOC_MODE = ifelse(data_location == "denodo", TRUE, FALSE),
           year = year,
-          run_id = data_run_id
+          run_id = data_run_id,
+          denodo_connect = get_denodo_connection(BYOC_MODE = FALSE)
         ) %>%
           process_tests(
             year = year,

@@ -495,7 +495,7 @@ write_stacked_test_results <- function(
 format_stacked_tests <- function(
   test_type = c("extract", "ep", "ind"),
   test_location = c("denodo", "hscdiip"),
-  denodo_connect = get_denodo_connection(),
+  denodo_connect = get_denodo_connection(BYOC_MODE = FALSE),
   run_id = NA
 ) {
   # Check arguments
