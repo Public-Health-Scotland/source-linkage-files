@@ -49,7 +49,6 @@ produce_source_extract_tests
 Other test functions:
 \code{\link[=format_stacked_tests]{format_stacked_tests()}},
 \code{\link[=format_test_excel]{format_test_excel()}},
-\code{\link[=get_previous_extract]{get_previous_extract()}},
 \code{\link[=produce_test_comparison]{produce_test_comparison()}},
 \code{\link[=write_tests_xlsx]{write_tests_xlsx()}}
 }
