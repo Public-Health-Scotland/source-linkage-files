@@ -98,6 +98,7 @@ byoc_output_files <- get_byoc_output_files(
   year,
   types = c(
     "ep",
+    "ind",
     "demog_c",
     "service_c"
     # "ae",
@@ -164,36 +165,67 @@ byoc_output_files <- get_byoc_output_files(
 
 # Episode File processing ----
 
-logger::log_info("Episode file processing started.")
+# logger::log_info("Episode file processing started.")
+#
+# if (isFALSE(BYOC_MODE)) {
+#   write_console_output(
+#     console_outputs = console_outputs,
+#     file_type = "episode",
+#     year = year
+#   )
+# }
+
+# ## Read processed data and create episode file
+# log_ep_message("read_data", year)
+#
+# processed_data_list <- get_processed_data_list(
+#   year = year,
+#   type,
+#   BYOC_MODE = BYOC_MODE,
+#   run_id = run_id
+# )
+#
+# log_ep_message("creating", year)
+#
+# episode_file <- create_episode_file(processed_data_list,
+#                                     year = year,
+#                                     BYOC_MODE = BYOC_MODE,
+#                                     run_id = run_id,
+#                                     run_date_time = run_date_time,
+#                                     write_temp_to_disk = write_temp_to_disk
+# )
+#
+# logger::log_info(
+#   "Episode file processing completed for {year}."
+# )
+
+
+# Individual File processing ----
+
+logger::log_info("Individual file processing started.")
 
 if (isFALSE(BYOC_MODE)) {
   write_console_output(
     console_outputs = console_outputs,
-    file_type = "episode",
+    file_type = "individual",
     year = year
   )
 }
 
-## Read processed data and create episode file
-log_ep_message("read_data", year)
+log_ind_message("start", year)
 
-processed_data_list <- get_processed_data_list(
-  year = year,
-  type,
-  BYOC_MODE = BYOC_MODE,
-  run_id = run_id
-)
+# read processed episode file
+log_ind_message("read_data", year)
+episode_file <- read_file(get_slf_episode_path(year, BYOC_MODE))
 
-log_ep_message("creating", year)
+# Start processing individual file
+log_ind_message("creating", year)
+individual_file <- create_individual_file(episode_file = episode_file,
+                                          year = year,
+                                          BYOC_MODE = BYOC_MODE,
+                                          run_id = run_id,
+                                          run_date_time = run_date_time,
+                                          write_temp_to_disk = write_temp_to_disk)
 
-episode_file <- create_episode_file(processed_data_list,
-  year = year,
-  BYOC_MODE = BYOC_MODE,
-  run_id = run_id,
-  run_date_time = run_date_time,
-  write_temp_to_disk = write_temp_to_disk
-)
+log_ind_message("complete", year)
 
-logger::log_info(
-  "Episode file processing completed for {year}."
-)
