@@ -115,7 +115,7 @@ process_tests <- function(data,
   log_slf_event(stage = "test", status = "start", type = type, year = year)
 
   data <- data %>%
-    dplyr::select(-dplyr::any_of(c("run_id","run_date_time")))
+    dplyr::select(-dplyr::any_of(c("run_id", "run_date_time")))
 
   # Deal with years where we have no data (archived extracts)
   if (type %in% c("cmh", "dn")) {
@@ -133,7 +133,7 @@ process_tests <- function(data,
 
   # Cost uplift
   if (type %in% c("acute", "ae", "maternity", "mh", "outpatients") &
-      benchmark_comparison_type != "extract") {
+    benchmark_comparison_type != "extract") {
     data <- apply_cost_uplift(data)
   }
 

@@ -133,7 +133,7 @@ get_existing_data_for_tests <- function(
 
     # 3. Read previous extract ---------------------------------------------------
   } else if (file_version == "extract") {
-    if (year == "all"){
+    if (year == "all") {
       fy <- NULL
     } else {
       fy <- year

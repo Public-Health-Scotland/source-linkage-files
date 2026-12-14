@@ -14,15 +14,14 @@
 #'
 #' @export
 get_sdl_processed_data <- function(
-    type,
-    BYOC_MODE,
-    update = latest_update(),
-    year = NULL,
-    run_id = NULL,
-    denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE)
+  type,
+  BYOC_MODE,
+  update = latest_update(),
+  year = NULL,
+  run_id = NULL,
+  denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE)
 ) {
-
-  if(!is.null(year)){
+  if (!is.null(year)) {
     year <- check_year_format(year)
   }
 
@@ -46,9 +45,7 @@ get_sdl_processed_data <- function(
     }
 
     data <- read_file(filepath)
-
   } else {
-
     if (is.null(run_id)) {
       rlang::abort("`run_id` must be supplied when `BYOC_MODE = TRUE`.")
     }
@@ -57,7 +54,8 @@ get_sdl_processed_data <- function(
 
     data <- dplyr::tbl(
       denodo_connect,
-      dbplyr::in_schema("sdl", get_sdl_names(type, "processed"))) %>%
+      dbplyr::in_schema("sdl", get_sdl_names(type, "processed"))
+    ) %>%
       # Filter run_id
       dplyr::filter(.data$run_id == .env$run_id)
 
