@@ -14,9 +14,11 @@ Get the date of the latest update, e.g 'Jun_2022'
 }
 \seealso{
 Other initialisation:
+\code{\link[=end_date]{end_date()}},
 \code{\link[=get_dd_period]{get_dd_period()}},
 \code{\link[=latest_cost_year]{latest_cost_year()}},
 \code{\link[=previous_update]{previous_update()}},
+\code{\link[=sc_end_qt]{sc_end_qt()}},
 \code{\link[=years_to_run]{years_to_run()}}
 }
 \concept{initialisation}
