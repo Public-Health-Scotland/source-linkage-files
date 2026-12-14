@@ -145,8 +145,10 @@ if (BYOC_MODE) {
     Sys.setenv(
       fys = paste(fys, collapse = ","),
       benchmark_run_id = createslf::convert_run_id(
-        data_control_sheet$benchmark_run_id, "phs_run_id", BYOC_MODE),
-      sc_end_qtr = data_control_sheet$sc_end_qtr)
+        data_control_sheet$benchmark_run_id, "phs_run_id", BYOC_MODE
+      ),
+      sc_end_qtr = data_control_sheet$sc_end_qtr
+    )
 
     # Set up for episode/individual processing
   } else {
@@ -185,7 +187,7 @@ if (BYOC_MODE) {
     )
   }
 
-## Set variables using System Environment (local) ----
+  ## Set variables using System Environment (local) ----
 } else {
   run_stage <- Sys.getenv("run_stage")
 }
@@ -216,7 +218,6 @@ if (isFALSE(BYOC_MODE)) {
 ################################################################################ .
 
 if (run_stage == "extract") {
-
   ## Set up years to run ----
   years <- createslf::years_to_run()
 
@@ -287,12 +288,11 @@ if (run_stage == "extract") {
   )
   logger::log_info("Targets finished.")
 
-  if(isFALSE(BYOC_MODE)){
+  if (isFALSE(BYOC_MODE)) {
     log_tar_message("combining_tests")
     createslf::combine_tests()
     log_tar_message("all_complete")
   }
-
 }
 
 ################################################################################ .
@@ -300,7 +300,6 @@ if (run_stage == "extract") {
 ################################################################################ .
 
 if (run_stage == "episode") {
-
   years_to_run <- x # TODO: Decide how to set years for episode processing
 
   ## Build BYOC Output File Paths ----
@@ -379,7 +378,6 @@ if (run_stage == "episode") {
 # Individual Processing ----
 ################################################################################ .
 if (run_stage == "individual") {
-
   years_to_run <- x # TODO: Decide how to set years for episode processing
 
   ## Build BYOC Output File Paths ----

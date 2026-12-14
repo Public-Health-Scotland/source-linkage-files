@@ -32,9 +32,9 @@ convert_run_id <- function(run_id, run_id_type, BYOC_MODE) {
       dplyr::pull(run_id)
   }
 
-  if (length(new_id) == 0){
+  if (length(new_id) == 0) {
     warning(glue::glue("No matching {run_id_type} found in sdl_run_metadata. Returning original {run_id_type}."))
-  } else if (length(new_id) > 1){
+  } else if (length(new_id) > 1) {
     warning(glue::glue("Multiple matching {run_id_type}s found in sdl_run_metadata."))
   }
   return(new_id)

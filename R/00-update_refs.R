@@ -49,8 +49,8 @@ check_year_valid <- function(year,
                                "outpatients",
                                "pis",
                                "sds",
-                               "sparra")) {
-
+                               "sparra"
+                             )) {
   year <- as.double(convert_fyyear_to_year(year))
 
   # Extract the data availability table from Denodo
@@ -65,7 +65,8 @@ check_year_valid <- function(year,
     dplyr::select(start, end) %>%
     dplyr::mutate(
       end = tidyr::replace_na(end, as.double(fy())),
-      valid = ifelse(start <= year & end >= year, TRUE, FALSE)) %>%
+      valid = ifelse(start <= year & end >= year, TRUE, FALSE)
+    ) %>%
     dplyr::distinct() %>%
     dplyr::collect()
 
@@ -129,7 +130,6 @@ end_date <- function() {
 #'
 #' @family initialisation
 sc_end_qt <- function() {
-
   sc_end_qt <- Sys.getenv("sc_end_qt")
 
   if (!nzchar(sc_end_qt)) {
