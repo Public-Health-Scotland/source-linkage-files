@@ -62,7 +62,8 @@ create_individual_file <- function(
       "op_newcons_attendances",
       "ae_attendances",
       "pis_paid_items",
-      "ooh_cases"
+      "ooh_cases",
+      "sc_send_lca"
     ))) %>%
     remove_blank_chi() %>%
     add_cij_columns() %>%
@@ -131,6 +132,7 @@ create_individual_file <- function(
         sc_day_care = as.factor(NA),
         sc_type_of_housing = as.factor(NA),
         sc_latest_submission = as.character(NA),
+        sc_send_lca = as.character(NA),
         social_care_id = as.character(NA),
         person_id = as.character(NA),
         sc_alcohol = as.factor(NA),

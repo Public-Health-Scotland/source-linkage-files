@@ -145,6 +145,7 @@ order_indiv_cols <- function(individual_file) {
       "sds_option_3",
       "sds_option_4",
       "hl1_in_fy",
+      "sc_send_lca",
       "sc_latest_submission",
       "social_care_id",
       "person_id",
