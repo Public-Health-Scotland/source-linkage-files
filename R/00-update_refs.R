@@ -69,7 +69,6 @@ end_date <- function() {
 #'
 #' @family initialisation
 sc_end_qt <- function() {
-
   sc_end_qt <- Sys.getenv("sc_end_qt")
 
   if (!nzchar(sc_end_qt)) {

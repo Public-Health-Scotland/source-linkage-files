@@ -14,9 +14,11 @@ Get the vector of years to update slf
 }
 \seealso{
 Other initialisation:
+\code{\link[=end_date]{end_date()}},
 \code{\link[=get_dd_period]{get_dd_period()}},
 \code{\link[=latest_cost_year]{latest_cost_year()}},
 \code{\link[=latest_update]{latest_update()}},
-\code{\link[=previous_update]{previous_update()}}
+\code{\link[=previous_update]{previous_update()}},
+\code{\link[=sc_end_qt]{sc_end_qt()}}
 }
 \concept{initialisation}

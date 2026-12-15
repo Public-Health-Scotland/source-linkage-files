@@ -19,9 +19,11 @@ Changing this means that we need to change cost_uplift().
 }
 \seealso{
 Other initialisation:
+\code{\link[=end_date]{end_date()}},
 \code{\link[=get_dd_period]{get_dd_period()}},
 \code{\link[=latest_update]{latest_update()}},
 \code{\link[=previous_update]{previous_update()}},
+\code{\link[=sc_end_qt]{sc_end_qt()}},
 \code{\link[=years_to_run]{years_to_run()}}
 }
 \concept{initialisation}
