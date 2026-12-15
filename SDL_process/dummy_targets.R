@@ -28,9 +28,8 @@ BYOC_MODE <- Sys.getenv("BYOC_MODE")
 ## Set up BYOC_MODE ----
 
 BYOC_MODE <- dplyr::case_when(
-  BYOC_MODE %in% c("TRUE", "T", "true", "True") ~ TRUE,
-  BYOC_MODE %in% c("FALSE", "F", "false", "False") ~ FALSE,
-  TRUE ~ NA
+  tolower(BYOC_MODE) %in% c("t", "true") ~ TRUE,
+  TRUE ~ FALSE
 )
 
 if (isTRUE(BYOC_MODE)) {
@@ -38,17 +37,21 @@ if (isTRUE(BYOC_MODE)) {
   benchmark_run_id <- 3 # Set in control data sheet
   benchmark_comparison_type <- "extract" # Always extract in BYOC_MODE
   benchmark_comparison_location <- "denodo" # Always denodo in BYOC_MODE
-  write_to_disk <- TRUE
+  write_outputs <- TRUE
 } else {
   logger::log_info("targets file location is local")
-  # Set the following in source_run_sdl.R
-  benchmark_run_id <- Sys.getenv("benchmark_run_id")
-  benchmark_comparison_type <- Sys.getenv("benchmark_comparison_type") # episode or extract
-  benchmark_comparison_location <- Sys.getenv("benchmark_comparison_location") # denodo or hscdiip
-  write_to_disk <- Sys.getenv("write_to_disk")
+  # Set the following in source_run_local.R
+  benchmark_run_id <- 3 # Sys.getenv("benchmark_run_id")
+  benchmark_comparison_type <- "episode" # Sys.getenv("benchmark_comparison_type") # episode or extract
+  benchmark_comparison_location <- "hscdiip" # Sys.getenv("benchmark_comparison_location") # denodo or hscdiip
+  write_outputs <- FALSE # Sys.getenv("write_to_disk")
+  # write_outputs <- dplyr::case_when(
+  #   tolower(write_outputs) %in% c("t", "true") ~ TRUE,
+  #   TRUE ~ FALSE
+  # )
 }
 
-# Define years and test type
+# Define years
 years_to_run <- "1920"
 
 ## Set up targets ----
@@ -96,7 +99,7 @@ tar_option_set(
 # ============================================================================.
 
 non_year_targets <- list(
-  tar_rds(write_to_disk, write_to_disk),
+  tar_rds(write_to_disk, write_outputs),
 
   ### Care Home Name Lookup ----------------------------------------------------
   # (Demographics, Care Home)
