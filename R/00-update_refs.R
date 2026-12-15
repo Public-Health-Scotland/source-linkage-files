@@ -9,72 +9,12 @@
 #
 # Description - Use this script to update references needed for the SLF update.
 #
-# Manual changes needed to the following Essential Functions:
+# The following functions are updated using the control sheets:
 #       # check_year_valid()
 #       # delayed_discharges_period()
 #       # latest_update()
 #
 ################################################################################
-
-#' Check data exists for a year
-#'
-#' @description  Check there is data available for a given year
-#' as some extracts are year dependent. E.g Homelessness
-#' is only available from 2016/17 onwards.
-#'
-#' @param year Financial year
-#' @param type name of extract
-#' @param denodo_connect Connection to denodo database
-#'
-#' @return A logical TRUE/FALSE
-check_year_valid <- function(year,
-                             type = c(
-                               "acute",
-                               "ae",
-                               "at",
-                               "ch",
-                               "client",
-                               "cmh",
-                               "cost_dna",
-                               "dd",
-                               "deaths",
-                               "dn",
-                               "gpooh",
-                               "hc",
-                               "homelessness",
-                               "hhg",
-                               "maternity",
-                               "mh",
-                               "nsu",
-                               "outpatients",
-                               "pis",
-                               "sds",
-                               "sparra")) {
-
-  year <- as.double(convert_fyyear_to_year(year))
-
-  # Extract the data availability table from Denodo
-  # on.exit(try(DBI::dbDisconnect(denodo_connect), silent = TRUE), add = TRUE)
-  # valid_years <- dplyr::tbl(
-  #   get_denodo_connection(BYOC_MODE = BYOC_MODE),
-  #   dbplyr::in_schema("sdl", "sdl_byoc_data_year_coverage")
-  # ) %>%
-  # TODO: Replace dummy table
-  valid_years <- read.csv("/conf/sourcedev/Source_Linkage_File_Updates/uat_testing/3_dataset_processing/dataset_availability.csv") %>%
-    dplyr::filter(.data$type %in% .env$type) %>%
-    dplyr::select(start, end) %>%
-    dplyr::mutate(
-      end = tidyr::replace_na(end, as.double(fy())),
-      valid = ifelse(start <= year & end >= year, TRUE, FALSE)) %>%
-    dplyr::distinct() %>%
-    dplyr::collect()
-
-  any(valid_years$valid)
-}
-
-#-------------------------------------------------------------------------------
-
-## AUTOMATED REFS - please check to ensure these are used correctly ##
 
 #' End date
 #'
@@ -137,6 +77,63 @@ sc_end_qt <- function() {
   }
 
   return(sc_end_qt)
+}
+
+
+#' Check data exists for a year
+#'
+#' @description  Check there is data available for a given year
+#' as some extracts are year dependent. E.g Homelessness
+#' is only available from 2016/17 onwards.
+#'
+#' @param year Financial year
+#' @param type name of extract
+#' @param denodo_connect Connection to denodo database
+#'
+#' @return A logical TRUE/FALSE
+check_year_valid <- function(year,
+                             type = c(
+                               "acute",
+                               "ae",
+                               "at",
+                               "ch",
+                               "client",
+                               "cmh",
+                               "cost_dna",
+                               "dd",
+                               "deaths",
+                               "dn",
+                               "gpooh",
+                               "hc",
+                               "homelessness",
+                               "hhg",
+                               "maternity",
+                               "mh",
+                               "nsu",
+                               "outpatients",
+                               "pis",
+                               "sds",
+                               "sparra")) {
+
+  year <- as.double(convert_fyyear_to_year(year))
+
+  # Extract the data availability table from Denodo
+  # on.exit(try(DBI::dbDisconnect(denodo_connect), silent = TRUE), add = TRUE)
+  # valid_years <- dplyr::tbl(
+  #   get_denodo_connection(BYOC_MODE = BYOC_MODE),
+  #   dbplyr::in_schema("sdl", "sdl_byoc_data_year_coverage")
+  # ) %>%
+  # TODO: Replace dummy table
+  valid_years <- read.csv("/conf/sourcedev/Source_Linkage_File_Updates/uat_testing/3_dataset_processing/dataset_availability.csv") %>%
+    dplyr::filter(.data$type %in% .env$type) %>%
+    dplyr::select(start, end) %>%
+    dplyr::mutate(
+      end = tidyr::replace_na(end, as.double(fy())),
+      valid = ifelse(start <= year & end >= year, TRUE, FALSE)) %>%
+    dplyr::distinct() %>%
+    dplyr::collect()
+
+  any(valid_years$valid)
 }
 
 

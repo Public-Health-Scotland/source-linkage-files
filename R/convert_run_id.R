@@ -3,7 +3,7 @@
 #' @description Convert a run ID from run_id to phs_run_id or vice versa.
 #'
 #' @param run_id Either the run_id or phs_run_id to convert.
-#' @param type Type of run ID converting from. Either "run_id" or "phs_run_id".
+#' @param run_id_type Type of run ID converting from. Either "run_id" or "phs_run_id".
 #' @param BYOC_MODE BYOC_MODE for denodo connection.
 #'
 #' @return Converted run ID. Either run_id or phs_run_id.

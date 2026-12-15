@@ -143,6 +143,7 @@ if (BYOC_MODE) {
 
     # Set environment variables
     Sys.setenv(
+      snapshot_ids = paste(snapshot_ids, collapse = ","),
       fys = paste(fys, collapse = ","),
       benchmark_run_id = createslf::convert_run_id(
         data_control_sheet$benchmark_run_id, "phs_run_id", BYOC_MODE),
