@@ -23,5 +23,5 @@ devtools::load_all()
 # Format tests
 format_stacked_tests(
   test_type = "extract",
-    run_id = convert_run_id(phs_run_id, "phs_run_id")
+  run_id = convert_run_id(phs_run_id, "phs_run_id")
 )
