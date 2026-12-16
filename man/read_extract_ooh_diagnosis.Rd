@@ -18,7 +18,7 @@ read_extract_ooh_diagnosis(
 \item{BYOC_MODE}{BYOC_MODE}
 }
 \value{
-a \link[tibble:tibble-package]{tibble}.
+a \link[tibble:tibble-package]{tibble} with OOH Diagnosis extract data
 }
 \description{
 Read GP OOH Diagnosis extract
