@@ -8,8 +8,7 @@
 #' @return A string to be used within dplyr::sdl() to read snapshot data.
 #'
 #' @export
-snapshot <- function(type){
-
+snapshot <- function(type) {
   snapshot_ids <- Sys.getenv("snapshot_ids")
 
   if (!nzchar(snapshot_ids)) {

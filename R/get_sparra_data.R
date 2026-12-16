@@ -9,9 +9,10 @@
 #' @return a [tibble][tibble::tibble-package].
 #' @export
 get_sparra_data <- function(
-    year,
-    denodo_connect = denodo_connect,
-    BYOC_MODE) {
+  year,
+  denodo_connect = denodo_connect,
+  BYOC_MODE
+) {
   log_slf_event(stage = "read", status = "start", type = "sparra", year = year)
 
   year <- check_year_format(year, format = "fyyear")
