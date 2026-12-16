@@ -47,14 +47,14 @@ read_extract_prescribing <- function(
     dplyr::collect() %>%
     slfhelper::get_anon_chi("chi")
 
-    # TODO: CHECK IF ANY OF THE FOLLOWING ARE STILL REQUIRED, IF NOT REMOVE
-    # dplyr::mutate(
-    #   dob = lubridate::as_date(.data$dob),
-    #   gender = as.numeric(gender),
-    #   gpprac = as.numeric(gpprac),
-    #   no_paid_items = as.numeric(no_paid_items),
-    #   cost_total_net = as.numeric(cost_total_net)
-    # )
+  # TODO: CHECK IF ANY OF THE FOLLOWING ARE STILL REQUIRED, IF NOT REMOVE
+  # dplyr::mutate(
+  #   dob = lubridate::as_date(.data$dob),
+  #   gender = as.numeric(gender),
+  #   gpprac = as.numeric(gpprac),
+  #   no_paid_items = as.numeric(no_paid_items),
+  #   cost_total_net = as.numeric(cost_total_net)
+  # )
 
   log_slf_event(stage = "read", status = "complete", type = "pis", year = year)
 
