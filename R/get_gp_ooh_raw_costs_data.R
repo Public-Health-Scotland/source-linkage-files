@@ -33,7 +33,9 @@ get_gp_ooh_raw_costs_data <- function(
       Cost = "cost"
     ) %>%
     # Collect
-    dplyr::collect()
+    dplyr::collect() %>%
+    # Convert "NA" to NA
+    dplyr::mutate(across(where(is.character), ~ dplyr::na_if(.x, "NA")))
 
   log_slf_event(stage = "read", status = "complete", type = "ooh_cost_lookup", year = "all")
 

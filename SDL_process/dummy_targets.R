@@ -114,6 +114,19 @@ non_year_targets <- list(
     )
   ),
 
+  ### Readcode Lookup ----------------------------------------------------------
+  # (GP OOH Diagnosis)
+  # GET - Readcode Lookup
+  tar_target(
+    # Target name
+    readcode_lookup,
+    # Function
+    get_readcode_lookup(
+      denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+      BYOC_MODE = BYOC_MODE
+    )
+  ),
+
   ### Local Authority Open Data ------------------------------------------------
   # (Homelessness, Home Care Costs)
   # GET - Local Authority Open Data
@@ -1087,6 +1100,127 @@ year_targets <- tar_map(
       run_date_time = run_date_time
     )
   ),
+
+    ### GP Out of Hours (GP OOH) -----------------------------------------------
+    # READ - GP OOH Consultations
+    tar_target(
+      # Target name
+      ooh_consultations_data,
+      # Function
+      read_extract_ooh_consultations(
+        year = year,
+        denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+        BYOC_MODE = BYOC_MODE
+      )
+    ),
+    # READ - GP OOH Diagnosis
+    tar_target(
+      # Target name
+      ooh_diagnosis_data,
+      # Function
+      read_extract_ooh_diagnosis(
+        year = year,
+        denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+        BYOC_MODE = BYOC_MODE
+      )
+    ),
+    # READ - GP OOH Outcomes
+    tar_target(
+      # Target name
+      ooh_outcomes_data,
+      # Function
+      read_extract_ooh_outcomes(
+        year = year,
+        denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+        BYOC_MODE = BYOC_MODE
+      )
+    ),
+    # READ - GP OOH CUP
+    tar_target(
+      # Target name
+      gp_ooh_cup,
+      # Function
+      read_extract_gp_ooh_cup(
+        year = year,
+        denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+        BYOC_MODE = BYOC_MODE
+      )
+    ),
+    # PROCESS - GP Out of Hours
+    tar_target(
+      # Target name
+      source_ooh_extract,
+      # Function
+      process_extract_gp_ooh(
+        year = year,
+        ooh_consultations = ooh_consultations_data,
+        ooh_diagnosis = ooh_diagnosis_data,
+        ooh_outcomes = ooh_outcomes_data,
+        readcode_lookup = readcode_lookup,
+        gp_ooh_cup = gp_ooh_cup,
+        ooh_cost_lookup = gp_ooh_cost_lookup,
+        write_to_disk = write_to_disk,
+        BYOC_MODE = BYOC_MODE,
+        run_id = run_id,
+        run_date_time = run_date_time
+      )
+    ),
+
+    ### Homelessness (HL1) -----------------------------------------------------
+    # READ - Homelessness
+    tar_target(
+      # Target name
+      homelessness_data,
+      # Function
+      read_extract_homelessness(
+        year = year,
+        denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+        BYOC_MODE = BYOC_MODE
+      )
+    ),
+    # PROCESS - Homelessness
+    tar_target(
+      # Target name
+      source_homelessness_extract,
+      # Function
+      process_extract_homelessness(
+        data = homelessness_data,
+        year = year,
+        la_code_lookup = la_code_opendata,
+        sg_pub_data = sg_pub_data,
+        write_to_disk = write_to_disk,
+        BYOC_MODE = BYOC_MODE,
+        run_id = run_id,
+        run_date_time = run_date_time
+      )
+    ),
+
+    # PROCESS - Homelessness Lookup
+    tar_target(
+      # Target name
+      homelessness_lookup,
+      # Function
+      create_homelessness_lookup(
+        year = year,
+        homelessness_data = source_homelessness_extract
+      )
+    ),
+
+    ### Long-Term Conditions (LTCs) --------------------------------------------
+    # PROCESS - LTCs
+    tar_target(
+      # Target name
+      source_ltc_lookup,
+      # Function
+      process_lookup_ltc(
+        data = ltc_data,
+        year = year,
+        write_to_disk = write_to_disk,
+        BYOC_MODE = BYOC_MODE,
+        run_id = run_id,
+        run_date_time = run_date_time
+      )
+    ),
 
   ### Maternity (SMR02) ------------------------------------------------------
   # READ - Maternity

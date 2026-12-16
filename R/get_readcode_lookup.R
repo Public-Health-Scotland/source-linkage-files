@@ -29,7 +29,9 @@ get_readcode_lookup <- function(
       description = "description"
     ) %>%
     # Collect
-    dplyr::collect()
+    dplyr::collect() %>%
+    # Convert "NA" to NA
+    dplyr::mutate(across(where(is.character), ~ dplyr::na_if(.x, "NA")))
 
   log_slf_event(stage = "read", status = "complete", type = "readcode_lookup", year = "all")
 
