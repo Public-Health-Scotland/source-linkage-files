@@ -24,7 +24,7 @@ read_extract_ooh_outcomes <- function(
   ## Load extract file
   outcomes_extract <- dplyr::tbl(
     denodo_connect,
-    dbplyr::in_schema("sdl", "sdl_gp_ooh_outcome_source")
+    dbplyr::sql(snapshot("gp_ooh_outcome"))
   ) %>%
     dplyr::filter(
       .data$sc_start_financial_year == !!c_year,

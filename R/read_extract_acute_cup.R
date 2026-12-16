@@ -25,7 +25,7 @@ read_extract_acute_cup <- function(
   # Read extract
   extract_acute_cup <- dplyr::tbl(
     denodo_connect,
-    dbplyr::in_schema("sdl", "sdl_acute_cup_source")
+    dbplyr::sql(snapshot("acute_cup"))
   ) %>%
     # Filter by calendar year
     dplyr::filter(

@@ -27,6 +27,7 @@ read_extract_prescribing <- function(
     denodo_connect,
     # TODO: CHANGE TABLE NAME WHEN WE GET SOURCE DATA
     dbplyr::in_schema("sdl", "sdl_pis_static")
+    # dbplyr::sql(snapshot("pis"))
   ) %>%
     # Filter by calendar year
     # TODO: UNCOMMENT WHEN WE GET SOURCE DATA

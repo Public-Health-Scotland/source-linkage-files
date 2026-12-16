@@ -25,7 +25,7 @@ read_extract_nrs_deaths <- function(
   # Read extract
   extract_nrs_deaths <- dplyr::tbl(
     denodo_connect,
-    dbplyr::in_schema("sdl", "sdl_nrs_deaths_source")
+    dbplyr::sql(snapshot("nrs_deaths"))
   ) %>%
     # Filter by calendar year
     dplyr::filter(

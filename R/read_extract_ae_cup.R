@@ -22,7 +22,7 @@ read_extract_ae_cup <- function(
 
   ae_cup_file <- dplyr::tbl(
     denodo_connect,
-    dbplyr::in_schema("sdl", "sdl_ae_ucd_cup_source")
+    dbplyr::sql(snapshot("ae_cup"))
   ) %>%
     dplyr::filter(
       ed_arrival_financial_year == c_year,

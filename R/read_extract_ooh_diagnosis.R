@@ -25,7 +25,7 @@ read_extract_ooh_diagnosis <- function(
   # Load extract file
   diagnosis_extract <- dplyr::tbl(
     denodo_connect,
-    dbplyr::in_schema("sdl", "sdl_gp_ooh_diagnosis_source")
+    dbplyr::sql(snapshot("gp_ooh_diagnosis"))
   ) %>%
     # Filter to match BOXI extraction
     dplyr::filter(
