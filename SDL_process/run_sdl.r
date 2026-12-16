@@ -216,7 +216,7 @@ log_ind_message("start", year)
 
 # read processed episode file
 log_ind_message("read_data", year)
-episode_file <- read_file(get_slf_episode_path(year, BYOC_MODE))
+episode_file <- arrow::read_parquet(get_slf_episode_path(year, BYOC_MODE))
 
 # Start processing individual file
 log_ind_message("creating", year)
