@@ -18,7 +18,7 @@ read_lookup_ltc <- function(
   # Read extract
   ltc_file <- dplyr::tbl(
     denodo_connect,
-    dbplyr::in_schema("sdl", "sdl_long_term_condition_source")
+    dbplyr::sql(snapshot("ltc"))
   ) %>%
     # Rename variables
     dplyr::select(

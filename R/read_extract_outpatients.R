@@ -25,7 +25,7 @@ read_extract_outpatients <- function(
   # Read extract
   extract_outpatients <- dplyr::tbl(
     denodo_connect,
-    dbplyr::in_schema("sdl", "sdl_outpatients_source")
+    dbplyr::sql(snapshot("outpatients"))
   ) %>%
     # Filter by calendar year
     dplyr::filter(

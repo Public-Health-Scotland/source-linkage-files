@@ -88,6 +88,11 @@ if (isFALSE(BYOC_MODE)) {
 # years <- createslf::years_to_run()
 year <- "1920"
 
+# TODO: This will be pulled from the control sheet and set as an environment variable for use in the snapshot() function.
+# See implement-control-sheet branch for details on how this is done.
+snapshot_ids <- "'PHS-test-4','PHS-test-5'"
+Sys.setenv("snapshot_ids" = snapshot_ids)
+
 ## Build BYOC Output File Paths ----
 # When development is complete change to `types = "byoc_input_files"`
 byoc_output_files <- get_byoc_output_files(
