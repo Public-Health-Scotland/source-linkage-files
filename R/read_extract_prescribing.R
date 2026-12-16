@@ -12,7 +12,9 @@ read_extract_prescribing <- function(
 
   # Check and convert to calendar year
   year <- check_year_format(year, format = "fyyear")
-  c_year <- convert_fyyear_to_year(year) # TODO: Remove?
+
+  # TODO: CHECK IF THIS IS REQUIRED, IF NOT REMOVE
+  # c_year <- convert_fyyear_to_year(year)
 
   # Specify years available for running
   if (!check_year_valid(year, type = "pis")) {
@@ -25,11 +27,9 @@ read_extract_prescribing <- function(
   # Read extract
   pis_file <- dplyr::tbl(
     denodo_connect,
-    # TODO: CHANGE TABLE NAME WHEN WE GET SOURCE DATA
-    dbplyr::in_schema("sdl", "sdl_pis_static")
+    dbplyr::in_schema("sdl", "sdl_pis_source")
   ) %>%
     # Filter by calendar year
-    # TODO: UNCOMMENT WHEN WE GET SOURCE DATA
     dplyr::filter(
       .data$financial_year == as.integer(year)
     ) %>%
@@ -45,21 +45,16 @@ read_extract_prescribing <- function(
     ) %>%
     # Collect and get anonymous CHI
     dplyr::collect() %>%
-    # TODO: UNCOMMENT WHEN WE GET SOURCE DATA
-    # slfhelper::get_anon_chi("chi") %>%
-    # TODO: CHECK THIS IS STILL A DATE IN THE SOURCE DATA
-    # Data type modification
+    slfhelper::get_anon_chi("chi")
+
+    # TODO: CHECK IF ANY OF THE FOLLOWING ARE STILL REQUIRED, IF NOT REMOVE
     # dplyr::mutate(
-    #   dob = lubridate::as_date(.data$dob)
+    #   dob = lubridate::as_date(.data$dob),
+    #   gender = as.numeric(gender),
+    #   gpprac = as.numeric(gpprac),
+    #   no_paid_items = as.numeric(no_paid_items),
+    #   cost_total_net = as.numeric(cost_total_net)
     # )
-    # TODO: REMOVE
-    dplyr::rename(anon_chi = chi) %>%
-    dplyr::mutate(
-      gender = as.numeric(gender),
-      gpprac = as.numeric(gpprac),
-      no_paid_items = as.numeric(no_paid_items),
-      cost_total_net = as.numeric(cost_total_net)
-    )
 
   log_slf_event(stage = "read", status = "complete", type = "pis", year = year)
 
