@@ -33,7 +33,7 @@ process_refined_death <- function(it_chi_deaths = read_file(get_slf_chi_deaths_p
     ) %>%
       process_extract_nrs_deaths(
         year,
-        write_to_disk = write_to_disk,
+        write_to_disk = TRUE,
         BYOC_MODE = BYOC_MODE,
         run_id = run_id,
         run_date_time = run_date_time

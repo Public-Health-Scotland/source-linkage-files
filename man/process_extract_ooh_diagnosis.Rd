@@ -7,22 +7,22 @@
 process_extract_ooh_diagnosis(
   data,
   year,
-  denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
-  BYOC_MODE
+  readcode_lookup = get_readcode_lookup(BYOC_MODE = BYOC_MODE)
 )
 }
 \arguments{
 \item{data}{The extract to process}
 
 \item{year}{The year to process, in FY format.}
+
+\item{readcode}{The Read code lookup}
 }
 \value{
 the final data as a \link[tibble:tibble-package]{tibble}.
 }
 \description{
 This will read and process the
-GP OOH Diagnosis extract, it will return the final data
-and (optionally) write it to disk.
+GP OOH Diagnosis extract, it will return the final data.
 }
 \seealso{
 Other process extracts:
@@ -56,7 +56,6 @@ Other process extracts:
 \code{\link[=process_sc_all_care_home]{process_sc_all_care_home()}},
 \code{\link[=process_sc_all_home_care]{process_sc_all_home_care()}},
 \code{\link[=process_sc_all_sds]{process_sc_all_sds()}},
-\code{\link[=read_extract_gp_ooh]{read_extract_gp_ooh()}},
 \code{\link[=read_it_chi_deaths]{read_it_chi_deaths()}},
 \code{\link[=read_lookup_sc_client]{read_lookup_sc_client()}}
 }

@@ -9,6 +9,7 @@
 produce_homelessness_completeness <- function(
   homelessness_data,
   sg_pub_data = get_sg_pub_data(BYOC_MODE = BYOC_MODE),
+  write_to_disk = TRUE,
   BYOC_MODE,
   run_id = NA,
   run_date_time = NA
@@ -67,15 +68,17 @@ produce_homelessness_completeness <- function(
     return(NULL)
   }
 
-  write_file(
-    annual_comparison,
-    get_homelessness_completeness_path(
-      year = year,
-      check_mode = "write",
+  if (write_to_disk) {
+    write_file(
+      data = annual_comparison,
+      path = get_homelessness_completeness_path(
+        year = year,
+        BYOC_MODE = BYOC_MODE,
+        check_mode = "write"
+      ),
       BYOC_MODE = BYOC_MODE
-    ),
-    BYOC_MODE = BYOC_MODE
-  )
+    )
+  }
 
   return(annual_comparison)
 }

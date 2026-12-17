@@ -7,6 +7,7 @@
 produce_homelessness_completeness(
   homelessness_data,
   sg_pub_data = get_sg_pub_data(BYOC_MODE = BYOC_MODE),
+  write_to_disk = TRUE,
   BYOC_MODE,
   run_id = NA,
   run_date_time = NA
@@ -16,6 +17,9 @@ produce_homelessness_completeness(
 \item{homelessness_data}{The Homelessness data to produce}
 
 \item{sg_pub_data}{SG pub figures.}
+
+\item{write_to_disk}{(optional) Should the data be written to disk default is
+\code{TRUE} i.e. write the data to disk.}
 
 \item{BYOC_MODE}{BYOC_MODE}
 

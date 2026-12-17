@@ -58,7 +58,10 @@
   "hc_cost_lookup", "cost_hc_lookup.parquet", FALSE,
   "ooh_cost_lookup", "cost_gpooh_lookup.parquet", FALSE,
   "postcode_lookup", "source_postcode_lookup.parquet", FALSE,
-  "gpprac_lookup", "source_gpprac_lookup.parquet", FALSE
+  "gpprac_lookup", "source_gpprac_lookup.parquet", FALSE,
+  "tests_extract", "sdl_test_results_extract.parquet", FALSE,
+  "tests_ep", "sdl_test_results_ep.parquet", FALSE,
+  "tests_indiv", "sdl_test_results_ind.parquet", FALSE
 )
 
 get_byoc_intermediate_path <- function(

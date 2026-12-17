@@ -70,7 +70,6 @@ Other process extracts:
 \code{\link[=process_sc_all_care_home]{process_sc_all_care_home()}},
 \code{\link[=process_sc_all_home_care]{process_sc_all_home_care()}},
 \code{\link[=process_sc_all_sds]{process_sc_all_sds()}},
-\code{\link[=read_extract_gp_ooh]{read_extract_gp_ooh()}},
 \code{\link[=read_it_chi_deaths]{read_it_chi_deaths()}},
 \code{\link[=read_lookup_sc_client]{read_lookup_sc_client()}}
 }

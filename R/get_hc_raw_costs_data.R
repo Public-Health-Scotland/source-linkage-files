@@ -13,7 +13,7 @@ get_hc_raw_costs_data <- function(
   denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
   BYOC_MODE
 ) {
-  log_slf_event(stage = "read", status = "start", type = "hc_costs", year = "all")
+  log_slf_event(stage = "read", status = "start", type = "hc_cost_lookup", year = "all")
 
   # Disconnect from denodo
   on.exit(try(DBI::dbDisconnect(denodo_connect), silent = TRUE), add = TRUE)
@@ -31,9 +31,11 @@ get_hc_raw_costs_data <- function(
       hourly_cost = "hourly_cost"
     ) %>%
     # Collect
-    dplyr::collect()
+    dplyr::collect() %>%
+    # Convert "NA" to NA
+    dplyr::mutate(across(where(is.character), ~ dplyr::na_if(.x, "NA")))
 
-  log_slf_event(stage = "read", status = "complete", type = "hc_costs", year = "all")
+  log_slf_event(stage = "read", status = "complete", type = "hc_cost_lookup", year = "all")
 
   return(raw_hc_costs_data)
 }
