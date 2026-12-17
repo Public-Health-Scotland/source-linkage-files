@@ -33,6 +33,9 @@ read_sc_all_sds <- function(
       "sds_start_date_after_period_end_date" # TODO: get removed
     ) %>%
     dplyr::distinct() %>%
+    dplyr::filter(
+      .data$period <= sc_end_qt()
+    ) %>%
     # Collect
     dplyr::collect()
 

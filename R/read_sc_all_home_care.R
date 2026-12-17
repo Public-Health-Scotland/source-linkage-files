@@ -52,6 +52,9 @@ read_sc_all_home_care <- function(
     )) %>%
     # Drop rows start date after end date
     dplyr::distinct() %>%
+    dplyr::filter(
+      .data$period <= sc_end_qt()
+    ) %>%
     # Collect
     dplyr::collect()
 

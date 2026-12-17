@@ -1,5 +1,5 @@
 ################################################################################
-# # Name of file -  00-update_refs.R
+# Name of file -  00-update_refs.R
 # Original Authors - Jennifer Thom, Zihao Li
 # Original Date - August 2021
 # Update - Oct 2024
@@ -9,31 +9,73 @@
 #
 # Description - Use this script to update references needed for the SLF update.
 #
-# Manual changes needed to the following Essential Functions:
-#       # End_date
-#       # Check_year_valid
-#       # Delayed_discharges_period
-#       # Latest_update
+# The following functions are updated using the control sheets:
+#       # check_year_valid()
+#       # delayed_discharges_period()
+#       # latest_update()
 #
 ################################################################################
 
-## MANUALLY UPDATE ##-----------------------------------------------------------
-
 #' End date
 #'
-#' @return Get the end date of the latest update period
+#' @description
+#' Returns the end date associated with the reporting period specified by the
+#' `reporting_period` environment variable.
+#'
+#' @return A `Date` containing the end date of the latest reporting period.
 #' @export
 #'
+#' @family initialisation
 end_date <- function() {
-  ## MANUALLY UPDATE ##
-  # Specify update by indicating end of quarter date
-  # Q1 June = 30062024
-  # Q2 September = 30092024
-  # Q3 December = 31122024
-  # Q4 March = 31032025
-  end_date <- lubridate::dmy(31122025)
+  reporting_period <- Sys.getenv("reporting_period")
 
-  return(end_date)
+  if (!nzchar(reporting_period)) {
+    stop("Environment variable `reporting_period` is not set.")
+  }
+
+  reporting_period_month <- stringr::str_extract(
+    reporting_period,
+    "[A-Za-z]+"
+  )
+
+  reporting_period_year <- stringr::str_extract(
+    reporting_period,
+    "\\d+"
+  )
+
+  reporting_period_end <- dplyr::case_when(
+    tolower(reporting_period_month) == "jun" ~ paste0("30-06-", reporting_period_year),
+    tolower(reporting_period_month) == "sep" ~ paste0("30-09-", reporting_period_year),
+    tolower(reporting_period_month) == "dec" ~ paste0("31-12-", reporting_period_year),
+    tolower(reporting_period_month) == "mar" ~ paste0("31-03-", reporting_period_year),
+    TRUE ~ NA_character_
+  )
+
+  if (is.na(reporting_period_end)) {
+    stop(
+      "`reporting_period` must contain one of Mar, Jun, Sep or Dec. ",
+      "Received: ", reporting_period
+    )
+  }
+
+  lubridate::dmy(reporting_period_end)
+}
+
+
+#' Social Care End Quarter
+#'
+#' @return Get the last validated quarter for Social Care Extracts
+#' @export
+#'
+#' @family initialisation
+sc_end_qt <- function() {
+  sc_end_qt <- Sys.getenv("sc_end_qt")
+
+  if (!nzchar(sc_end_qt)) {
+    stop("Environment variable `sc_end_qt` is not set.")
+  }
+
+  return(sc_end_qt)
 }
 
 
@@ -45,80 +87,55 @@ end_date <- function() {
 #'
 #' @param year Financial year
 #' @param type name of extract
+#' @param denodo_connect Connection to denodo database
 #'
 #' @return A logical TRUE/FALSE
-check_year_valid <- function(
-  year,
-  type = c(
-    "acute",
-    "acute_cup",
-    "ae",
-    "ae_cup",
-    "at",
-    "ch",
-    "client",
-    "cmh",
-    "cost_dna",
-    "dd",
-    "nrs_deaths",
-    "dn",
-    "gpooh",
-    "hc",
-    "homelessness",
-    "hhg",
-    "maternity",
-    "mh",
-    "nsu",
-    "outpatients",
-    "pis",
-    "sds",
-    "sparra"
-  )
-) {
-  ## MANUALLY UPDATE ##
-  # Check extracts which we do not have data for and ensure this is picked up
-  # by the following code:
-  # DN starts in 2015/16
-  # SPARRA starts in 2015/16
-  if (year <= "1415" && all(type %in% c("dn", "sparra"))) {
-    return(FALSE)
-    # CMH starts in 2016/17
-    # Homelessness starts in 2016/17
-    # DD starts in 2016/17
-  } else if (year <= "1516" && all(type %in% c("cmh", "homelessness", "dd"))) {
-    return(FALSE)
-    # Social Care data sets start in 2017/18 Q4
-    # Cost_DNAs start in 2017/18
-  } else if (year <= "1617" && all(type %in% c("ch", "hc", "sds", "at", "client", "cost_dna"))) {
-    return(FALSE)
-    # HHG starts in 2018/19
-  } else if (year <= "1718" && all(type %in% "hhg")) {
-    return(FALSE)
-    # CMH stops in 2020/21
-    # DN stops in 2020/21
-  } else if (year >= "2122" && all(type %in% c("cmh", "dn"))) {
-    return(FALSE)
-    # HHG stops in 2022/23
-  } else if (year >= "2324" && all(type %in% "hhg")) {
-    return(FALSE)
-    ## CHECK - what is the latest NSU cohort available?
-    # NSU is currently available for 2024/25
-    ## CHECK - What period does SDS data get submitted?
-    ## CHECK - what data do we have available for Social Care and SPARRA?
-  } else if (year >= "2526" &&
-    all(type %in% c("nsu", "sds", "at", "ch", "hc", "client"))) {
-    return(FALSE)
-  } else if (year >= "2627" &&
-    all(type %in% c("sparra"))) {
-    return(FALSE)
-  }
+check_year_valid <- function(year,
+                             type = c(
+                               "acute",
+                               "ae",
+                               "at",
+                               "ch",
+                               "client",
+                               "cmh",
+                               "cost_dna",
+                               "dd",
+                               "deaths",
+                               "dn",
+                               "gpooh",
+                               "hc",
+                               "homelessness",
+                               "hhg",
+                               "maternity",
+                               "mh",
+                               "nsu",
+                               "outpatients",
+                               "pis",
+                               "sds",
+                               "sparra"
+                             )) {
+  year <- as.double(convert_fyyear_to_year(year))
 
-  return(TRUE)
+  # Extract the data availability table from Denodo
+  # on.exit(try(DBI::dbDisconnect(denodo_connect), silent = TRUE), add = TRUE)
+  # valid_years <- dplyr::tbl(
+  #   get_denodo_connection(BYOC_MODE = BYOC_MODE),
+  #   dbplyr::in_schema("sdl", "sdl_byoc_data_year_coverage")
+  # ) %>%
+  # TODO: Replace dummy table
+  valid_years <- read.csv("/conf/sourcedev/Source_Linkage_File_Updates/uat_testing/3_dataset_processing/dataset_availability.csv") %>%
+    dplyr::filter(.data$type %in% .env$type) %>%
+    dplyr::select(start, end) %>%
+    dplyr::mutate(
+      end = tidyr::replace_na(end, as.double(fy())),
+      valid = ifelse(start <= year & end >= year, TRUE, FALSE)
+    ) %>%
+    dplyr::distinct() %>%
+    dplyr::collect()
+
+  any(valid_years$valid)
 }
 
-#-------------------------------------------------------------------------------
-
-## AUTOMATED REFS - please check to ensure these are used correctly ##
 
 #' Delayed Discharge period
 #'
@@ -236,11 +253,9 @@ qtr <- function() {
 #'
 #' @family initialisation
 years_to_run <- function() {
-  fy_start_2digit <- 19
-  fy_end_2digit <- 19
-  years_to_run <- paste0(
-    fy_start_2digit:fy_end_2digit,
-    (fy_start_2digit + 1):(fy_end_2digit + 1)
-  )
+  years_to_run <- Sys.getenv("fys") %>%
+    strsplit(",") %>%
+    unlist()
+
   return(years_to_run)
 }

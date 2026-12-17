@@ -7,8 +7,19 @@
 end_date()
 }
 \value{
-Get the end date of the latest update period
+A \code{Date} containing the end date of the latest reporting period.
 }
 \description{
-End date
+Returns the end date associated with the reporting period specified by the
+\code{reporting_period} environment variable.
 }
+\seealso{
+Other initialisation:
+\code{\link[=get_dd_period]{get_dd_period()}},
+\code{\link[=latest_cost_year]{latest_cost_year()}},
+\code{\link[=latest_update]{latest_update()}},
+\code{\link[=previous_update]{previous_update()}},
+\code{\link[=sc_end_qt]{sc_end_qt()}},
+\code{\link[=years_to_run]{years_to_run()}}
+}
+\concept{initialisation}

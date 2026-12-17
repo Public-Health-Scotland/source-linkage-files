@@ -32,6 +32,9 @@ read_lookup_sc_demographics <- function(
       "chi_gender_code",
       "extract_date"
     ) %>%
+    dplyr::filter(
+      .data$period <= sc_end_qt()
+    ) %>%
     # Collect
     dplyr::collect()
 

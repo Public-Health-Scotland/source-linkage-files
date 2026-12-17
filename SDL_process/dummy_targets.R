@@ -1,15 +1,15 @@
 ################################################################################ .
-# Name of file -  "all_targets.R"
+# Name of file -  "dummy_targets.R"
 #
 # Description:
 #       This stores all targets objects for BYOC.
 #       Keep building this on.
 ################################################################################ .
 
-library(logger)
-library(targets) # main package required
-library(tarchetypes) # support for targets
-library(crew) # support for parallel processing
+library(logger) # Log errors/info
+library(targets) # Main package required
+library(tarchetypes) # Support for targets
+library(crew) # Support for parallel processing
 library(dplyr)
 library(createslf)
 
@@ -17,29 +17,37 @@ library(createslf)
 # Stage 1 - Setup targets ----
 ################################################################################ .
 
-## Set up BYOC_MODE ----
-
+## Detect BYOC_MODE ----
 BYOC_MODE <- Sys.getenv("BYOC_MODE")
-BYOC_MODE <- dplyr::case_when(
-  BYOC_MODE %in% c("TRUE", "T", "true", "True") ~ TRUE,
-  BYOC_MODE %in% c("FALSE", "F", "false", "False") ~ FALSE,
-  TRUE ~ NA
-)
-
-run_id <- Sys.getenv("run_id")
-run_date_time <- Sys.getenv("run_date_time")
-denodo_dsn <- Sys.getenv("denodo_dsn")
-
-
-if (isTRUE(BYOC_MODE)) {
+if (tolower(BYOC_MODE) %in% c("true", "t")) {
   logger::log_info("targets file location on Denodo")
+  BYOC_MODE <- TRUE
 } else {
   logger::log_info("targets file location is local")
+  BYOC_MODE <- FALSE
 }
 
-log_threshold(INFO)
+## Detect run_id and run_date_time ----
+run_id <- Sys.getenv("run_id")
+run_date_time <- Sys.getenv("run_date_time")
+benchmark_run_id <- Sys.getenv("benchmark_run_id")
+
+if (isFALSE(BYOC_MODE)) {
+  benchmark_comparison_type <- Sys.getenv("benchmark_comparison_type")
+  write_to_local <- Sys.getenv("write_to_disk")
+  if (tolower(write_to_local) %in% c("true", "t")) {
+    write_to_local <- TRUE
+  } else {
+    write_to_local <- FALSE
+  }
+}
+
+## Define years ----
+years_to_run <- createslf::years_to_run()
 
 ## Set up targets ----
+
+log_threshold(INFO)
 
 # Set crew controller for parallel processing
 controller <- crew::crew_controller_local(
@@ -73,15 +81,12 @@ tar_option_set(
   controller = controller
 )
 
-# Define years
-years_to_run <- "1920"
-
 ################################################################################ .
 # Stage 2 - Run Targets ----
 ################################################################################ .
 
 list(
-  tar_rds(write_to_disk, TRUE),
+  tar_rds(write_to_disk, ifelse(BYOC_MODE, TRUE, write_to_local)),
 
   # ============================================================================.
   ## Stage 2.1 - Look-ups ----

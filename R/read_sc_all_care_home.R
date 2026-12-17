@@ -36,6 +36,9 @@ read_sc_all_care_home <- function(
       "age"
     ) %>%
     dplyr::distinct() %>%
+    dplyr::filter(
+      .data$period <= sc_end_qt()
+    ) %>%
     # Collect
     dplyr::collect()
 

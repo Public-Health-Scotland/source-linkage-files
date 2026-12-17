@@ -33,6 +33,9 @@ read_sc_all_alarms_telecare <- function(
       "service_start_date_after_period_end_date"
     ) %>%
     dplyr::distinct() %>%
+    dplyr::filter(
+      .data$period <= sc_end_qt()
+    ) %>%
     # Collect
     dplyr::collect()
 
