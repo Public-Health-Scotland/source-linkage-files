@@ -96,7 +96,7 @@ tar_option_set(
 # ============================================================================.
 
 non_year_targets <- list(
-  tar_rds(write_to_disk, FALSE),
+  tar_rds(write_to_disk, write_outputs),
 
   ### Care Home Name Lookup ----------------------------------------------------
   # (Demographics, Care Home)
