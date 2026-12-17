@@ -27,10 +27,7 @@ BYOC_MODE <- Sys.getenv("BYOC_MODE")
 
 ## Set up BYOC_MODE ----
 
-BYOC_MODE <- dplyr::case_when(
-  tolower(BYOC_MODE) %in% c("t", "true") ~ TRUE,
-  TRUE ~ FALSE
-)
+BYOC_MODE <- dplyr::case_when(tolower(BYOC_MODE) %in% c("t", "true") ~ TRUE, TRUE ~ FALSE)
 
 if (isTRUE(BYOC_MODE)) {
   logger::log_info("targets file location on Denodo")
@@ -99,7 +96,7 @@ tar_option_set(
 # ============================================================================.
 
 non_year_targets <- list(
-  tar_rds(write_to_disk, write_outputs),
+  tar_rds(write_to_disk, FALSE),
 
   ### Care Home Name Lookup ----------------------------------------------------
   # (Demographics, Care Home)
@@ -135,19 +132,6 @@ non_year_targets <- list(
     la_code_opendata,
     # Function
     get_la_code_opendata_lookup(
-      denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
-      BYOC_MODE = BYOC_MODE
-    )
-  ),
-
-  ### Readcode Lookup ----------------------------------------------------------
-  # (GP OOH Diagnosis)
-  # GET - Readcode Lookup
-  tar_target(
-    # Target name
-    readcode_lookup,
-    # Function
-    get_readcode_lookup(
       denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
       BYOC_MODE = BYOC_MODE
     )
@@ -508,10 +492,7 @@ non_year_targets <- list(
       denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
       BYOC_MODE = BYOC_MODE
     ),
-    cue = tar_cue_age(
-      name = all_at_extract,
-      age = as.difftime(28.0, units = "days")
-    )
+    cue = tar_cue_age(name = all_at_extract, age = as.difftime(28.0, units = "days"))
   ),
   # PROCESS - All SC Alarms Telecare
   tar_target(
@@ -538,10 +519,7 @@ non_year_targets <- list(
       denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
       BYOC_MODE = BYOC_MODE
     ),
-    cue = tar_cue_age(
-      name = all_care_home_extract,
-      age = as.difftime(28.0, units = "days")
-    )
+    cue = tar_cue_age(name = all_care_home_extract, age = as.difftime(28.0, units = "days"))
   ),
   # PROCESS - All SC Care Homes
   tar_target(
@@ -572,10 +550,7 @@ non_year_targets <- list(
       denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
       BYOC_MODE = BYOC_MODE
     ),
-    cue = tar_cue_age(
-      name = sc_demog_data,
-      age = as.difftime(28.0, units = "days")
-    )
+    cue = tar_cue_age(name = sc_demog_data, age = as.difftime(28.0, units = "days"))
   ),
   # PROCESS - All SC Demographics
   tar_target(
@@ -621,10 +596,7 @@ non_year_targets <- list(
       denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
       BYOC_MODE = BYOC_MODE
     ),
-    cue = tar_cue_age(
-      name = all_home_care_extract,
-      age = as.difftime(28.0, units = "days")
-    )
+    cue = tar_cue_age(name = all_home_care_extract, age = as.difftime(28.0, units = "days"))
   ),
   # PROCESS - All SC Home Care
   tar_target(
@@ -652,10 +624,7 @@ non_year_targets <- list(
       denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
       BYOC_MODE = BYOC_MODE
     ),
-    cue = tar_cue_age(
-      name = all_sds_extract,
-      age = as.difftime(28.0, units = "days")
-    )
+    cue = tar_cue_age(name = all_sds_extract, age = as.difftime(28.0, units = "days"))
   ),
   # PROCESS - All SC Self-Directed-Support (SDS)
   tar_target(
@@ -1062,10 +1031,7 @@ year_targets <- tar_map(
     # Target name
     homelessness_lookup,
     # Function
-    create_homelessness_lookup(
-      year = year,
-      homelessness_data = source_homelessness_extract
-    )
+    create_homelessness_lookup(year = year, homelessness_data = source_homelessness_extract)
   ),
 
   ### Long-Term Conditions (LTCs) --------------------------------------------
@@ -1100,127 +1066,6 @@ year_targets <- tar_map(
       run_date_time = run_date_time
     )
   ),
-
-    ### GP Out of Hours (GP OOH) -----------------------------------------------
-    # READ - GP OOH Consultations
-    tar_target(
-      # Target name
-      ooh_consultations_data,
-      # Function
-      read_extract_ooh_consultations(
-        year = year,
-        denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
-        BYOC_MODE = BYOC_MODE
-      )
-    ),
-    # READ - GP OOH Diagnosis
-    tar_target(
-      # Target name
-      ooh_diagnosis_data,
-      # Function
-      read_extract_ooh_diagnosis(
-        year = year,
-        denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
-        BYOC_MODE = BYOC_MODE
-      )
-    ),
-    # READ - GP OOH Outcomes
-    tar_target(
-      # Target name
-      ooh_outcomes_data,
-      # Function
-      read_extract_ooh_outcomes(
-        year = year,
-        denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
-        BYOC_MODE = BYOC_MODE
-      )
-    ),
-    # READ - GP OOH CUP
-    tar_target(
-      # Target name
-      gp_ooh_cup,
-      # Function
-      read_extract_gp_ooh_cup(
-        year = year,
-        denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
-        BYOC_MODE = BYOC_MODE
-      )
-    ),
-    # PROCESS - GP Out of Hours
-    tar_target(
-      # Target name
-      source_ooh_extract,
-      # Function
-      process_extract_gp_ooh(
-        year = year,
-        ooh_consultations = ooh_consultations_data,
-        ooh_diagnosis = ooh_diagnosis_data,
-        ooh_outcomes = ooh_outcomes_data,
-        readcode_lookup = readcode_lookup,
-        gp_ooh_cup = gp_ooh_cup,
-        ooh_cost_lookup = gp_ooh_cost_lookup,
-        write_to_disk = write_to_disk,
-        BYOC_MODE = BYOC_MODE,
-        run_id = run_id,
-        run_date_time = run_date_time
-      )
-    ),
-
-    ### Homelessness (HL1) -----------------------------------------------------
-    # READ - Homelessness
-    tar_target(
-      # Target name
-      homelessness_data,
-      # Function
-      read_extract_homelessness(
-        year = year,
-        denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
-        BYOC_MODE = BYOC_MODE
-      )
-    ),
-    # PROCESS - Homelessness
-    tar_target(
-      # Target name
-      source_homelessness_extract,
-      # Function
-      process_extract_homelessness(
-        data = homelessness_data,
-        year = year,
-        la_code_lookup = la_code_opendata,
-        sg_pub_data = sg_pub_data,
-        write_to_disk = write_to_disk,
-        BYOC_MODE = BYOC_MODE,
-        run_id = run_id,
-        run_date_time = run_date_time
-      )
-    ),
-
-    # PROCESS - Homelessness Lookup
-    tar_target(
-      # Target name
-      homelessness_lookup,
-      # Function
-      create_homelessness_lookup(
-        year = year,
-        homelessness_data = source_homelessness_extract
-      )
-    ),
-
-    ### Long-Term Conditions (LTCs) --------------------------------------------
-    # PROCESS - LTCs
-    tar_target(
-      # Target name
-      source_ltc_lookup,
-      # Function
-      process_lookup_ltc(
-        data = ltc_data,
-        year = year,
-        write_to_disk = write_to_disk,
-        BYOC_MODE = BYOC_MODE,
-        run_id = run_id,
-        run_date_time = run_date_time
-      )
-    ),
 
   ### Maternity (SMR02) ------------------------------------------------------
   # READ - Maternity
@@ -1625,10 +1470,7 @@ all_years_stack_target <- tarchetypes::tar_combine(
 final_stack_targets <- list(
   tar_target(
     tests_all_stacked,
-    dplyr::bind_rows(
-      tests_non_year_stacked,
-      tests_all_years_stacked
-    )
+    dplyr::bind_rows(tests_non_year_stacked, tests_all_years_stacked)
   ),
   tar_target(
     tests_all_written,
@@ -1640,11 +1482,9 @@ final_stack_targets <- list(
   )
 )
 
-list(
-  non_year_targets,
-  year_targets,
-  all_years_stack_target,
-  final_stack_targets
-)
+list(non_year_targets,
+     year_targets,
+     all_years_stack_target,
+     final_stack_targets)
 
 ########################### End of Targets Pipeline ############################.

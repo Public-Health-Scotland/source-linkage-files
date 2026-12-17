@@ -4,7 +4,17 @@
 \alias{read_extract_gp_ooh}
 \title{Read the GP OoH extract}
 \usage{
-read_extract_gp_ooh(year, denodo_connect = NULL, BYOC_MODE)
+read_extract_gp_ooh(
+  year,
+  ooh_consultations_data = read_extract_ooh_consultations(year = year, denodo_connect =
+    get_denodo_connection(BYOC_MODE = BYOC_MODE), BYOC_MODE = BYOC_MODE),
+  ooh_diagnosis_data = read_extract_ooh_diagnosis(year = year, denodo_connect =
+    get_denodo_connection(BYOC_MODE = BYOC_MODE), BYOC_MODE = BYOC_MODE),
+  ooh_outcomes_data = read_extract_ooh_outcomes(year = year, denodo_connect =
+    get_denodo_connection(BYOC_MODE = BYOC_MODE), BYOC_MODE = BYOC_MODE),
+  denodo_connect = NULL,
+  BYOC_MODE
+)
 }
 \arguments{
 \item{year}{The year to process, in FY format.}
