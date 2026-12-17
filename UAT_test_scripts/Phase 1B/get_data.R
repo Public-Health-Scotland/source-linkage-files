@@ -310,6 +310,15 @@ get_test_boxi_data <- function(type, year) {
 }
 
 ################################################################################ .
+# Function get test IT extract path
+################################################################################ .
+
+get_test_it_path <- function(type) {
+  source_dir <- "/conf/sourcedev/Source_Linkage_File_Updates/uat_testing/1b_source_data_views_detailed/IT_extracts/"
+  paste0(source_dir, type, "_coru_extract.csv")
+}
+
+################################################################################ .
 # Function to get the local filepath to each dataset
 # If sdl_submission is TRUE, returns path to file submitted to NSS
 # NOTE: Social Care extracts return a table name and Open Data returns a res_id
@@ -386,8 +395,10 @@ get_local_filepath <- function(type, year = "", sdl_submission = FALSE) {
       "dn" = suppressMessages(get_boxi_extract_path(type = type, year = year)),
       "hhg" = suppressMessages(get_hhg_path(year = year)),
       # IT Extracts
-      "chi_deaths" = suppressMessages(get_it_deaths_path()),
-      "ltc" = suppressMessages(get_it_ltc_path()),
+      # "chi_deaths" = suppressMessages(get_it_deaths_path()),
+      # "ltc" = suppressMessages(get_it_ltc_path()),
+      "chi_deaths" = suppressMessages(get_test_it_path("chi_deaths")),
+      "ltc" = suppressMessages(get_test_it_path("ltc")),
       "pis" = suppressMessages(get_it_prescribing_path(year = year)),
       # Extracts from Teams
       "dd" = suppressMessages(get_dd_path()),

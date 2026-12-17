@@ -26,13 +26,14 @@ year <- "1920"
 ################################################################################ .
 
 for (test_dataset in c(
-  get_types("boxi"),
-  get_types("sc"),
-  get_types("lookup"),
-  get_types("opendata"),
-  get_types("archive"),
-  "dd",
-  "nsu"
+  # get_types("boxi"),
+  # get_types("sc"),
+  # get_types("lookup"),
+  # get_types("opendata"),
+  # get_types("archive"),
+  # "dd",
+  # "nsu"
+  "chi_deaths", "ltc"
 )) {
   print(test_dataset)
   summary_df <- compare_data(test_dataset, year, local_mapping, sdl_mapping, sdl_filters)
@@ -44,7 +45,7 @@ for (test_dataset in c(
 }
 
 # On hold
-# "chi_deaths", "ltc", "pis", "sparra"
+# "pis", "sparra"
 
 ################################################################################ .
 # Split by failure type ----

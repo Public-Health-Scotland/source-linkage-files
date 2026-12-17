@@ -59,7 +59,7 @@ convert_types <- function(df, mapping) {
 read_raw_local <- function(test_dataset, year, local_mapping) {
   # Data
   # Read local data
-  all_character <- ifelse(test_dataset %in% c(get_types("boxi"), "dn", "cmh", "ltc", "chi_deaths"), T, F)
+  all_character <- ifelse(test_dataset %in% c(get_types("boxi"), "dn", "cmh"), T, F)
   local_data <- get_data(test_dataset, "local", year, sdl_submission = T, all_character = all_character)
   # Column Map
   local_test_map <- local_mapping %>%
