@@ -28,12 +28,12 @@ if (tolower(BYOC_MODE) %in% c("true", "t")) {
 }
 
 ## Detect run_id and run_date_time ----
-if (isTRUE(BYOC_MODE)) {
-  run_id <- Sys.getenv("run_id")
-  run_date_time <- Sys.getenv("run_date_time")
-} else {
-  run_id <- 0
-  run_date_time <- format(Sys.time())
+run_id <- Sys.getenv("run_id")
+run_date_time <- Sys.getenv("run_date_time")
+benchmark_run_id <- Sys.getenv("benchmark_run_id")
+
+if (isFALSE(BYOC_MODE)) {
+  benchmark_comparison_type <- Sys.getenv("benchmark_comparison_type")
   write_to_local <- Sys.getenv("write_to_disk")
   if (tolower(write_to_local) %in% c("true", "t")) {
     write_to_local <- TRUE
@@ -42,9 +42,7 @@ if (isTRUE(BYOC_MODE)) {
   }
 }
 
-benchmark_run_id <- Sys.getenv("benchmark_run_id")
-
-# Define years
+## Define years ----
 years_to_run <- createslf::years_to_run()
 
 ## Set up targets ----
