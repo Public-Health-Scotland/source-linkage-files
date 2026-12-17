@@ -1482,9 +1482,11 @@ final_stack_targets <- list(
   )
 )
 
-list(non_year_targets,
-     year_targets,
-     all_years_stack_target,
-     final_stack_targets)
+list(
+  non_year_targets,
+  year_targets,
+  all_years_stack_target,
+  final_stack_targets
+)
 
 ########################### End of Targets Pipeline ############################.
