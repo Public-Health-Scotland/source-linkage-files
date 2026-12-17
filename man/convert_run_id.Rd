@@ -9,9 +9,9 @@ convert_run_id(run_id, run_id_type, BYOC_MODE)
 \arguments{
 \item{run_id}{Either the run_id or phs_run_id to convert.}
 
-\item{BYOC_MODE}{BYOC_MODE for denodo connection.}
+\item{run_id_type}{Type of run ID converting from. Either "run_id" or "phs_run_id".}
 
-\item{type}{Type of run ID converting from. Either "run_id" or "phs_run_id".}
+\item{BYOC_MODE}{BYOC_MODE for denodo connection.}
 }
 \value{
 Converted run ID. Either run_id or phs_run_id.
