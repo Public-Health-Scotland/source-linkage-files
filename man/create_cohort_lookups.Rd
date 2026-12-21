@@ -4,7 +4,7 @@
 \alias{create_cohort_lookups}
 \title{Create the cohort lookups}
 \usage{
-create_cohort_lookups(data, year, BYOC_MODE = BYOC_MODE)
+create_cohort_lookups(data, year, BYOC_MODE = BYOC_MODE, run_id, run_date_time)
 }
 \arguments{
 \item{data}{The in-progress episode file data.}
