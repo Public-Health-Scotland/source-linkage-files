@@ -4,7 +4,14 @@
 \alias{create_demographic_cohorts}
 \title{Create the Demographic Cohort lookup}
 \usage{
-create_demographic_cohorts(data, year, BYOC_MODE, write_to_disk = TRUE)
+create_demographic_cohorts(
+  data,
+  year,
+  BYOC_MODE,
+  run_id,
+  run_date_time,
+  write_to_disk = TRUE
+)
 }
 \arguments{
 \item{data}{A data frame with the required variables.}
