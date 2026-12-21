@@ -235,7 +235,10 @@ create_episode_file <- function(
     match_on_ltcs(year, ltc_data) %>%
     correct_demographics(year) %>%
     write_temp_data(year, file_name = "ep_temp4", write_temp_to_disk, BYOC_MODE = BYOC_MODE) %>%
-    create_cohort_lookups(year, BYOC_MODE = BYOC_MODE)
+    create_cohort_lookups(year,
+                          BYOC_MODE = BYOC_MODE,
+                          run_id = run_id,
+                          run_date_time = run_date_time)
 
   episode_file <- episode_file %>%
     join_cohort_lookups(year, BYOC_MODE = BYOC_MODE) %>%
@@ -602,11 +605,13 @@ create_cost_inc_dna <- function(data) {
 #'
 #' @return The data unchanged (the cohorts are written to disk)
 #' @family episode_file
-create_cohort_lookups <- function(data, year, BYOC_MODE = BYOC_MODE) {
+create_cohort_lookups <- function(data, year, BYOC_MODE = BYOC_MODE, run_id, run_date_time) {
   create_demographic_cohorts(
     data,
     year,
     BYOC_MODE,
+    run_id,
+    run_date_time,
     write_to_disk = TRUE
   )
 

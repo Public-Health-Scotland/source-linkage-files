@@ -13,6 +13,8 @@ create_demographic_cohorts <- function(
   data,
   year,
   BYOC_MODE,
+  run_id,
+  run_date_time,
   write_to_disk = TRUE
 ) {
   check_variables_exist(
