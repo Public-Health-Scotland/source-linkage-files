@@ -236,9 +236,10 @@ create_episode_file <- function(
     correct_demographics(year) %>%
     write_temp_data(year, file_name = "ep_temp4", write_temp_to_disk, BYOC_MODE = BYOC_MODE) %>%
     create_cohort_lookups(year,
-                          BYOC_MODE = BYOC_MODE,
-                          run_id = run_id,
-                          run_date_time = run_date_time)
+      BYOC_MODE = BYOC_MODE,
+      run_id = run_id,
+      run_date_time = run_date_time
+    )
 
   episode_file <- episode_file %>%
     join_cohort_lookups(year, BYOC_MODE = BYOC_MODE) %>%
