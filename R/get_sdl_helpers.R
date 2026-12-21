@@ -94,8 +94,8 @@ get_sdl_names <- function(dataset, version) {
     "sc_client_qtr", "sdl_sc_client_qtr_source", NA_character_, NA_character_,
     "sc_at_all", "sdl_sc_alarmtelecare_source", NA_character_, "sdl_sc_at_processed",
     "sc_ch_all", "sdl_sc_carehome_source", NA_character_, "sdl_sc_ch_processed",
-    "sc_hc_all", "sdl_sc_homecare_source", NA_character_, "sdl_sc_at_processed",
-    "sc_sds_all", "sdl_sc_sds_source", NA_character_, "sdl_sc_at_processed",
+    "sc_hc_all", "sdl_sc_homecare_source", NA_character_, "sdl_sc_hc_processed",
+    "sc_sds_all", "sdl_sc_sds_source", NA_character_, "sdl_sc_sds_processed",
 
     # Social care - FY views
     "sc_client_processed", NA_character_, NA_character_, "sdl_client_fy_processed",
