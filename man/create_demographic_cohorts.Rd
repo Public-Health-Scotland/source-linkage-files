@@ -7,7 +7,9 @@
 create_demographic_cohorts(
   data,
   year,
-  update = latest_update(),
+  BYOC_MODE,
+  run_id,
+  run_date_time,
   write_to_disk = TRUE
 )
 }
@@ -16,7 +18,7 @@ create_demographic_cohorts(
 
 \item{year}{The year in standard SLF format.}
 
-\item{update}{The update to use.}
+\item{BYOC_MODE}{BYOC MODE}
 
 \item{write_to_disk}{Default \code{TRUE}, will write the lookup to the
 Cohorts folder defined by \link{get_slf_dir}.}

@@ -2,7 +2,7 @@
 #'
 #' @param data The input data frame
 #' @param year The year being processed
-#' @param nsu_cohort The NSU data for the year
+#' @param nsu_cohort the NSU cohort data
 #'
 #' @return A data frame containing the Non-Service Users as additional rows
 #' @export
@@ -12,7 +12,11 @@
 add_nsu_cohort <- function(
   data,
   year,
-  nsu_cohort = read_file(get_nsu_path(year))
+  nsu_cohort = get_nsu_data(
+    year = year,
+    denodo_connect = get_denodo_connection(BYOC_MODE = BYOC_MODE),
+    BYOC_MODE = BYOC_MODE
+  )
 ) {
   year_param <- year
 
