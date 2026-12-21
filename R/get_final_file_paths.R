@@ -37,7 +37,7 @@ get_slf_individual_path <- function(year, BYOC_MODE = BYOC_MODE, ...) {
   if (isTRUE(BYOC_MODE)) {
     slf_indiv_path <- file.path(
       denodo_output_path(),
-      stringr::str_glue("source-individual-file-{year}.parquet")
+      stringr::str_glue("source-individual-file-20{year}.parquet")
     )
   } else {
     slf_indiv_path <- get_file_path(
