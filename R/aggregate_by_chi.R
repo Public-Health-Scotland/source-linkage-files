@@ -121,7 +121,7 @@ aggregate_by_chi <- function(episode_file, year, exclude_sc_var = FALSE) {
       "sds_option"
     )
   )
-  cols4 <- cols4[!(cols4 %in% "ch_cis_episodes")]
+  cols4 <- cols4[!(cols4 %in% c("ch_cis_episodes", "run_id", "run_date_time"))]
   if (exclude_sc_var) {
     cols4 <-
       cols4[!(cols4 %in% c(
